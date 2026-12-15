@@ -48,6 +48,14 @@ test('the map zooms with its buttons', async ({page}) => {
 	await expect(zoomLevel(page)).toHaveText('1×');
 });
 
+test('quick clicks on a zoom button all count', async ({page}) => {
+	const zoomIn = page.getByRole('button', {name: 'Zoom in'});
+	await zoomIn.click();
+	await zoomIn.click();
+	await zoomIn.click();
+	await expect(zoomLevel(page)).toHaveText('8×');
+});
+
 test('scrolling moves the page, and scrolling with Ctrl zooms the map', async ({page, isMobile}) => {
 	test.skip(isMobile, 'Phones have no scroll wheel');
 	await page.setViewportSize({width: 1000, height: 500});

@@ -7,6 +7,7 @@
 - Icon buttons have tooltips and the password generator has a strength bar.
 - Shorter, corrected WiFi QR code instructions. Android does not support quoted names.
 - New favicon.
+- Quick clicks on the map's zoom buttons all count.
 
 ## 2.2.0 - 2026-12-14
 

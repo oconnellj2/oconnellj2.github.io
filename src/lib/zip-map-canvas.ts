@@ -36,6 +36,8 @@ export const createZipMap = (
 	let pendingFrame = 0;
 	let width = canvas.clientWidth;
 	let pixelWidth = 0;
+	// Where a running zoom will end, so that quick clicks on the zoom buttons add up.
+	let targetZoom = 1;
 
 	const view = () => {
 		const {k, x, y} = zoomTransform(canvas);
@@ -99,6 +101,9 @@ export const createZipMap = (
 			if ('touches' in event) return event.touches.length > 1 || zoomTransform(canvas).k > 1;
 			return !event.ctrlKey && !event.button;
 		})
+		.on('start.target zoom.target', ({sourceEvent, transform}) => {
+			if (sourceEvent) targetZoom = transform.k;
+		})
 		.on('zoom', ({transform}) => {
 			requestDraw();
 			onZoom(Math.round(transform.k));
@@ -106,12 +111,18 @@ export const createZipMap = (
 
 	const transition = () => selection.transition().duration(transitionMs());
 
+	const reset = () => {
+		targetZoom = 1;
+		transition().call(behavior.transform, zoomIdentity);
+	};
+
 	const resize = () => {
 		// Setting the transform cancels a running zoom, so do it only for a real change.
 		const newPixelWidth = Math.round(canvas.clientWidth * devicePixelRatio);
 		if (newPixelWidth === pixelWidth) return;
 		pixelWidth = newPixelWidth;
 		const {k, x, y} = zoomTransform(canvas);
+		targetZoom = k;
 		const growth = canvas.clientWidth / width;
 		width = canvas.clientWidth;
 		canvas.width = pixelWidth;
@@ -155,12 +166,13 @@ export const createZipMap = (
 			matches = points;
 			requestDraw();
 			if (points.length === 0) {
-				transition().call(behavior.transform, zoomIdentity);
+				reset();
 				return;
 			}
 			const {left, right, top, bottom} = boundsOf(points);
 			const fit = 0.8 / Math.max((right - left) / mapWidth, (bottom - top) / mapHeight);
 			const level = points.length === 1 ? Math.max(placeZoom, view().zoomLevel) : Math.min(placeZoom, Math.max(1, fit));
+			targetZoom = level;
 			const unit = width / mapWidth;
 			transition().call(
 				behavior.transform,
@@ -170,8 +182,11 @@ export const createZipMap = (
 					.translate((-unit * (left + right)) / 2, (-unit * (top + bottom)) / 2)
 			);
 		},
-		zoomBy: (factor: number) => transition().call(behavior.scaleBy, factor),
-		reset: () => transition().call(behavior.transform, zoomIdentity),
+		zoomBy: (factor: number) => {
+			targetZoom = Math.min(maxZoom, Math.max(1, targetZoom * factor));
+			transition().call(behavior.scaleTo, targetZoom);
+		},
+		reset,
 		destroy: () => {
 			cancelAnimationFrame(pendingFrame);
 			resizeObserver.disconnect();
