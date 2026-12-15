@@ -1,24 +1,10 @@
-import {Suspense, lazy, useEffect, useRef} from 'react';
-import {KeyRound, Map, QrCode} from 'lucide-react';
+import {Suspense, useEffect, useRef} from 'react';
 import {Navigate, Route, Routes, useLocation} from 'react-router';
 
 import {SiteFooter} from '@/components/site-footer';
 import {SiteHeader} from '@/components/site-header';
 import Home from '@/pages/home';
-
-const projects = [
-	{path: '/qr-fi', title: 'QR-FI', menuLabel: 'QR-FI', icon: QrCode, Page: lazy(() => import('@/pages/qr-fi'))},
-	{
-		path: '/pass-gen',
-		title: 'Password Generator',
-		menuLabel: 'Pass Gen',
-		icon: KeyRound,
-		Page: lazy(() => import('@/pages/pass-gen'))
-	},
-	{path: '/zip-viz', title: 'Zip Viz', menuLabel: 'Zip Viz', icon: Map, Page: lazy(() => import('@/pages/zip-viz'))}
-];
-
-export type Project = (typeof projects)[number];
+import {projects} from '@/projects';
 
 const App = () => {
 	const {pathname, key} = useLocation();
@@ -44,16 +30,18 @@ const App = () => {
 			>
 				Skip to content
 			</button>
-			<SiteHeader projects={projects} />
-			<main ref={mainRef} tabIndex={-1} className="flex-1 space-y-4 py-8 leading-7 outline-none">
-				<Suspense fallback={<output>Loading…</output>}>
-					<Routes>
-						<Route path="/" element={<Home />} />
-						{projects.map(({path, Page}) => (
-							<Route key={path} path={path} element={<Page />} />
-						))}
-						<Route path="*" element={<Navigate to="/" replace />} />
-					</Routes>
+			<SiteHeader />
+			<main ref={mainRef} tabIndex={-1} className="flex-1 py-8 leading-7 outline-none">
+				<Suspense key={pathname} fallback={<output>Loading…</output>}>
+					<div className="animate-in space-y-4 duration-500 fade-in slide-in-from-bottom-2">
+						<Routes>
+							<Route path="/" element={<Home />} />
+							{projects.map(({path, Page}) => (
+								<Route key={path} path={path} element={<Page />} />
+							))}
+							<Route path="*" element={<Navigate to="/" replace />} />
+						</Routes>
+					</div>
 				</Suspense>
 			</main>
 			<SiteFooter />

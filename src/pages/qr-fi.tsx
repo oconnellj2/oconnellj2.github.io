@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import {Eye, EyeOff} from 'lucide-react';
+import {Eye, EyeOff, QrCode} from 'lucide-react';
 import {QRCodeSVG} from 'qrcode.react';
 
 import {CopyButton} from '@/components/copy-button';
@@ -108,7 +108,14 @@ const QrFi = () => {
 					)}
 				</div>
 				<div className="flex justify-center">
-					{qrText && <QRCodeSVG value={qrText} size={250} marginSize={4} title={`QR code to join ${network.ssid}`} />}
+					{qrText ? (
+						<QRCodeSVG value={qrText} size={250} marginSize={4} title={`QR code to join ${network.ssid}`} />
+					) : (
+						<div className="flex size-[250px] flex-col items-center justify-center gap-2 rounded-xl border border-dashed text-sm text-muted-foreground">
+							<QrCode className="size-10" aria-hidden="true" />
+							Your code appears here
+						</div>
+					)}
 				</div>
 			</div>
 			<p>

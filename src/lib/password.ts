@@ -1,4 +1,4 @@
-export const characterSets = {
+const characterSets = {
 	lowercase: 'abcdefghijklmnopqrstuvwxyz',
 	uppercase: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
 	numbers: '0123456789',
@@ -6,6 +6,11 @@ export const characterSets = {
 };
 
 export type CharacterType = keyof typeof characterSets;
+
+const characterTypes = Object.keys(characterSets) as CharacterType[];
+
+export const characterTypeOf = (character: string) =>
+	characterTypes.find(type => characterSets[type].includes(character))!;
 
 export type PasswordOptions = {length: number; types: CharacterType[]};
 
@@ -27,7 +32,7 @@ export const generatePassword = ({length, types}: PasswordOptions): string => {
 	return hasEveryType ? password.join('') : generatePassword({length, types});
 };
 
-export const entropyBits = ({length, types}: PasswordOptions) => Math.floor(length * Math.log2(poolFor(types).length));
+export const entropyBits = ({length, types}: PasswordOptions) => length * Math.log2(poolFor(types).length);
 
 export const strengthOf = (bits: number) => {
 	if (bits >= 80) return 'strong';

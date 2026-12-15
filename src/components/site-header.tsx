@@ -1,12 +1,13 @@
 import {useRef, useState} from 'react';
-import {ChevronDown, Moon, Pause, Play, Sun} from 'lucide-react';
+import {ChevronDown, Moon, Sun} from 'lucide-react';
 import {Link} from 'react-router';
 
-import type {Project} from '@/App';
 import {GithubIcon, LinkedinIcon} from '@/components/brand-icons';
+import {ExternalLink} from '@/components/external-link';
 import {Button} from '@/components/ui/button';
 import {DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger} from '@/components/ui/dropdown-menu';
 import {useGreeting} from '@/lib/use-greeting';
+import {projects} from '@/projects';
 
 const ThemeToggle = () => {
 	const [isDark, setIsDark] = useState(() => document.documentElement.classList.contains('dark'));
@@ -24,8 +25,8 @@ const ThemeToggle = () => {
 	);
 };
 
-export const SiteHeader = ({projects}: {projects: Project[]}) => {
-	const {greeting, isPaused, togglePaused} = useGreeting();
+export const SiteHeader = () => {
+	const greeting = useGreeting();
 	const isNavigating = useRef(false);
 
 	return (
@@ -62,24 +63,18 @@ export const SiteHeader = ({projects}: {projects: Project[]}) => {
 					</DropdownMenuContent>
 				</DropdownMenu>
 				<Button asChild variant="ghost" size="icon">
-					<a href="https://www.linkedin.com/in/jdoconnell2" aria-label="LinkedIn">
+					<ExternalLink href="https://www.linkedin.com/in/jdoconnell2">
 						<LinkedinIcon />
-					</a>
+						<span className="sr-only">LinkedIn</span>
+					</ExternalLink>
 				</Button>
 				<Button asChild variant="ghost" size="icon">
-					<a href="https://github.com/oconnellj2" aria-label="GitHub">
+					<ExternalLink href="https://github.com/oconnellj2">
 						<GithubIcon />
-					</a>
+						<span className="sr-only">GitHub</span>
+					</ExternalLink>
 				</Button>
 				<ThemeToggle />
-				<Button
-					variant="ghost"
-					size="icon"
-					onClick={togglePaused}
-					aria-label={`${isPaused ? 'Play' : 'Pause'} greeting animation`}
-				>
-					{isPaused ? <Play /> : <Pause />}
-				</Button>
 			</div>
 		</header>
 	);

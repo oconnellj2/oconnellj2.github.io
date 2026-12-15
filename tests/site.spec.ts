@@ -2,7 +2,7 @@ import {AxeBuilder} from '@axe-core/playwright';
 import {expect, test} from '@playwright/test';
 
 const pages = [
-	{path: '/', heading: 'Do Not Just Say Hello'},
+	{path: '/', heading: 'Read It Before You Send It'},
 	{path: '/#/pass-gen', heading: 'Password Generator'},
 	{path: '/#/qr-fi', heading: 'QR-FI'},
 	{path: '/#/zip-viz', heading: 'Zip Viz'}
@@ -69,7 +69,7 @@ test('closing the projects menu returns focus to its button', async ({page}) => 
 
 test('the skip link moves focus to the content', async ({page}) => {
 	await page.goto('/');
-	await expect(page.getByRole('heading', {name: 'Do Not Just Say Hello'})).toBeVisible();
+	await expect(page.getByRole('heading', {name: 'Read It Before You Send It'})).toBeVisible();
 	await page.keyboard.press('Tab');
 	await expect(page.getByRole('button', {name: /skip to content/i})).toBeFocused();
 	await page.keyboard.press('Enter');
@@ -87,15 +87,42 @@ test('the theme follows the system, switches between white and black, and is rem
 	await expect.poll(background).toBe('rgb(0, 0, 0)');
 });
 
-test('the greeting animation can be paused', async ({page}) => {
-	await page.goto('/');
+test('the greeting changes, and holds still for visitors who prefer reduced motion', async ({page}) => {
 	const greeting = page.getByRole('banner').getByRole('link').first();
-	await page.getByRole('button', {name: /pause greeting/i}).click();
-	const paused = await greeting.textContent();
-	await page.waitForTimeout(1000);
-	expect(await greeting.textContent()).toBe(paused);
-	await page.getByRole('button', {name: /play greeting/i}).click();
-	await expect.poll(() => greeting.textContent(), {timeout: 10_000}).not.toBe(paused);
+	await page.clock.install();
+	await page.goto('/');
+	await expect(greeting).toContainText('Welcome');
+	await page.clock.runFor(7000);
+	await expect(greeting).toContainText('Bienvenue');
+
+	await page.emulateMedia({reducedMotion: 'reduce'});
+	await page.reload();
+	await page.clock.runFor(7000);
+	await expect(greeting).toContainText('Welcome');
+});
+
+for (const {path, heading} of pages) {
+	test(`links to other sites from ${heading} open in a new tab`, async ({page}) => {
+		await page.goto(path);
+		await expect(page.getByRole('heading', {name: heading, exact: true})).toBeVisible();
+		const links = await page
+			.locator('a[href^="http"]')
+			.evaluateAll(anchors => anchors.map(anchor => [anchor.getAttribute('target'), anchor.textContent]));
+		expect(links.length).toBeGreaterThan(0);
+		for (const [target, text] of links) {
+			expect(target).toBe('_blank');
+			expect(text).toContain('opens in a new tab');
+		}
+	});
+}
+
+test('the home page links to every project', async ({page}) => {
+	await page.goto('/');
+	await page
+		.getByRole('navigation')
+		.getByRole('link', {name: /zip viz/i})
+		.click();
+	await expect(page.getByRole('heading', {name: 'Zip Viz', exact: true})).toBeVisible();
 });
 
 test('contact links are present and the resume is gone', async ({page}) => {
@@ -108,5 +135,5 @@ test('contact links are present and the resume is gone', async ({page}) => {
 
 test('an unknown address falls back to the home page', async ({page}) => {
 	await page.goto('/#/nope');
-	await expect(page.getByRole('heading', {name: 'Do Not Just Say Hello'})).toBeVisible();
+	await expect(page.getByRole('heading', {name: 'Read It Before You Send It'})).toBeVisible();
 });

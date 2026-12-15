@@ -13,6 +13,12 @@
 	--radius-lg: var(--radius);
 	--color-background: var(--background);
 	--color-foreground: var(--foreground);
+	--radius-xl: calc(var(--radius) + 4px);
+	--color-card: var(--card);
+	--color-card-foreground: var(--card-foreground);
+	--color-uppercase: var(--uppercase);
+	--color-number: var(--number);
+	--color-symbol: var(--symbol);
 	--color-popover: var(--popover);
 	--color-popover-foreground: var(--popover-foreground);
 	--color-primary: var(--primary);
@@ -34,6 +40,11 @@
 	--radius: 0.5rem;
 	--background: #fff;
 	--foreground: #000;
+	--card: #fff;
+	--card-foreground: #000;
+	--uppercase: #0f766e;
+	--number: #b45309;
+	--symbol: #be123c;
 	--popover: #fff;
 	--popover-foreground: #000;
 	--primary: #000;
@@ -54,6 +65,11 @@
 	color-scheme: dark;
 	--background: #000;
 	--foreground: #fff;
+	--card: #0a0a0a;
+	--card-foreground: #fff;
+	--uppercase: #2dd4bf;
+	--number: #fbbf24;
+	--symbol: #fb7185;
 	--popover: #0d0d0d;
 	--popover-foreground: #fff;
 	--primary: #fff;
@@ -77,11 +93,18 @@
 	body {
 		@apply bg-background font-sans text-foreground;
 	}
+	/* A dot grid that fades out below the header. */
+	body::before {
+		@apply pointer-events-none absolute inset-x-0 top-0 -z-10 h-96;
+		content: '';
+		background: radial-gradient(var(--border) 1px, transparent 1px) 0 0 / 20px 20px;
+		mask-image: linear-gradient(black, transparent);
+	}
 	h1 {
 		@apply text-2xl font-bold uppercase;
 	}
 	h2 {
-		@apply mt-8 text-xl font-bold uppercase;
+		@apply pt-8 text-xl font-bold uppercase;
 	}
 	main a {
 		@apply underline underline-offset-4;

@@ -1,5 +1,6 @@
 import {Code} from 'lucide-react';
 
+import {ExternalLink} from '@/components/external-link';
 import {Button} from '@/components/ui/button';
 
 const year = new Date().getFullYear();
@@ -14,9 +15,10 @@ export const SiteFooter = () => (
 			. All rights reserved.
 		</p>
 		<Button asChild variant="ghost" size="icon">
-			<a href="https://github.com/oconnellj2/oconnellj2.github.io" aria-label="Source code">
+			<ExternalLink href="https://github.com/oconnellj2/oconnellj2.github.io">
 				<Code />
-			</a>
+				<span className="sr-only">Source code</span>
+			</ExternalLink>
 		</Button>
 	</footer>
 );

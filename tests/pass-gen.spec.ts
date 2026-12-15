@@ -35,9 +35,9 @@ test('unchecked character types are left out', async ({page}) => {
 
 test('the strength reflects length and character types', async ({page}) => {
 	await page.getByRole('slider').press('Home');
-	await expect(page.getByRole('main')).toContainText(/51(\.\d+)? ?bits of entropy making it a weak password/);
+	await expect(page.getByRole('main')).toContainText(/51(\.\d+)? ?bits of entropy, which makes it weak/);
 	await page.getByRole('slider').press('End');
-	await expect(page.getByRole('main')).toContainText(/bits of entropy making it a strong password/);
+	await expect(page.getByRole('main')).toContainText(/bits of entropy, which makes it strong/);
 });
 
 test('passwords do not depend on Math.random', async ({page}) => {
@@ -63,8 +63,21 @@ test('a new password can be generated and copied', async ({page, context}) => {
 	expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(await password(page).textContent());
 });
 
-test('the 52 bit example matches the formula on the page', async ({page}) => {
-	const days = Math.floor(2 ** 51 / 1e8 / 86_400);
-	await expect(page.getByRole('main')).toContainText(new RegExp(`${days}\\s*days`));
-	await expect(page.getByRole('main')).not.toContainText(/75\s*minutes/);
+test('the time to crack matches the formula on the page', async ({page}) => {
+	// 8 characters from 88 is 51.7 bits: 2^50.7 guesses at 288.5 billion and at 5,750 per second.
+	await page.getByRole('slider').press('Home');
+	await expect(page.getByRole('row', {name: /ntlm/i})).toContainText('1.7 hours');
+	await expect(page.getByRole('row', {name: /bcrypt/i})).toContainText('9.9 thousand years');
+});
+
+test('each character type has its own color', async ({page}) => {
+	const colors = await password(page)
+		.locator('span')
+		.evaluateAll(characters =>
+			characters.map(character => [character.textContent!, getComputedStyle(character).color] as const)
+		);
+	const colorsOf = (type: RegExp) => new Set(colors.filter(([text]) => type.test(text)).map(([, color]) => color));
+	const byType = [/[a-z]/, /[A-Z]/, /[0-9]/, /[^a-zA-Z0-9]/].map(colorsOf);
+	expect(byType.map(({size}) => size)).toEqual([1, 1, 1, 1]);
+	expect(new Set(byType.flatMap(found => [...found])).size).toBe(4);
 });
