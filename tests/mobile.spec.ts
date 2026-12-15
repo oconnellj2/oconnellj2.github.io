@@ -14,8 +14,8 @@ for (const path of ['/', '/pass-gen', '/qr-fi', '/zip-viz']) {
 		// Skips inline text links, which WCAG exempts, and the skip link, which is hidden until focused.
 		const smallControls = await page
 			.locator('[data-slot=button], [data-slot=input], select, label:has([role=checkbox]), nav a')
-			.evaluateAll(controls =>
-				controls.filter(control => control.getBoundingClientRect().height < 44).map(control => control.outerHTML)
+			.evaluateAll((controls: HTMLElement[]) =>
+				controls.filter(control => control.offsetHeight < 44).map(control => control.outerHTML)
 			);
 		expect(smallControls).toEqual([]);
 
