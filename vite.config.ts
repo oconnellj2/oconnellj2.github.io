@@ -4,7 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import {defineConfig, type Plugin} from 'vite';
 
-import {homePage, projectPages, siteUrl, type SitePage} from './src/site-pages';
+import {homePage, notFoundPage, projectPages, siteUrl, type SitePage} from './src/site-pages';
 
 const contentSecurityPolicy = [
 	"default-src 'none'",
@@ -59,7 +59,7 @@ const pageFiles: Plugin = {
 			if (index?.type !== 'asset') return;
 			const html = String(index.source);
 			index.source = withDetails(html, homePage);
-			this.emitFile({type: 'asset', fileName: '404.html', source: index.source});
+			this.emitFile({type: 'asset', fileName: '404.html', source: withDetails(html, notFoundPage)});
 			for (const page of Object.values(projectPages)) {
 				this.emitFile({type: 'asset', fileName: `${page.path.slice(1)}.html`, source: withDetails(html, page)});
 			}

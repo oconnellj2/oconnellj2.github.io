@@ -8,6 +8,12 @@ export const homePage: SitePage = {
 	description: 'Read it before you send it, plus a few small tools.'
 };
 
+export const notFoundPage: SitePage = {
+	path: '/404',
+	title: 'Page not found',
+	description: 'There is nothing at this address.'
+};
+
 export const projectPages = {
 	qrFi: {path: '/qr-fi', title: 'QR-FI', description: 'Turn your WiFi login into a QR code guests can scan.'},
 	passGen: {

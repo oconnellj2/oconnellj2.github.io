@@ -1,7 +1,7 @@
 import {useEffect, useRef, useState} from 'react';
 import {Minus, Plus, RotateCcw} from 'lucide-react';
 
-import {Button} from '@/components/ui/button';
+import {IconButton} from '@/components/icon-button';
 import {createZipMap} from '@/lib/zip-map-canvas';
 import type {ZipPoint} from '@/lib/zipcodes';
 
@@ -41,15 +41,15 @@ export const ZipMap = ({matches, onPick}: {matches: ZipPoint[]; onPick: (zipcode
 					<output aria-label="Zoom level" className="px-2 font-mono text-sm">
 						{zoomLevel}×
 					</output>
-					<Button variant="outline" size="icon" aria-label="Zoom in" onClick={() => mapRef.current?.zoomBy(2)}>
+					<IconButton label="Zoom in" onClick={() => mapRef.current?.zoomBy(2)}>
 						<Plus />
-					</Button>
-					<Button variant="outline" size="icon" aria-label="Zoom out" onClick={() => mapRef.current?.zoomBy(0.5)}>
+					</IconButton>
+					<IconButton label="Zoom out" onClick={() => mapRef.current?.zoomBy(0.5)}>
 						<Minus />
-					</Button>
-					<Button variant="outline" size="icon" aria-label="Reset zoom" onClick={() => mapRef.current?.reset()}>
+					</IconButton>
+					<IconButton label="Reset zoom" onClick={() => mapRef.current?.reset()}>
 						<RotateCcw />
-					</Button>
+					</IconButton>
 				</div>
 			</div>
 		</div>

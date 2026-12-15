@@ -2,7 +2,8 @@ import {useState} from 'react';
 import {Eye, EyeOff, QrCode} from 'lucide-react';
 
 import {CopyButton} from '@/components/copy-button';
-import {Button} from '@/components/ui/button';
+import {ExternalLink} from '@/components/external-link';
+import {IconButton} from '@/components/icon-button';
 import {Checkbox} from '@/components/ui/checkbox';
 import {Input} from '@/components/ui/input';
 import {Label} from '@/components/ui/label';
@@ -13,41 +14,25 @@ import {securityProtocols, wifiQrText, type WifiNetwork} from '@/lib/wifi';
 
 const exampleText = 'WIFI:T:WPA;S:mynetwork;P:mypass;;';
 
-const parameters = [
+const fields = [
 	{
 		name: 'T',
-		example: 'WPA',
-		description: (
+		meaning: (
 			<>
-				Authentication type; can be <code>WPA</code> (for WPA/WPA2/WPA3), <code>WEP</code>, or omit/<code>nopass</code>{' '}
-				for no password.
+				Security. <code>WPA</code> covers WPA, WPA2 and WPA3. Use <code>nopass</code> for an open network, or{' '}
+				<code>WEP</code> for a very old router.
 			</>
 		)
 	},
-	{
-		name: 'S',
-		example: 'mynetwork',
-		description: (
-			<>
-				Network SSID. Required. Enclose in double quotes if it is an ASCII name, but could be interpreted as hex (i.e.{' '}
-				<code>"ABCD"</code>)
-			</>
-		)
-	},
-	{
-		name: 'P',
-		example: 'mypass',
-		description: (
-			<>
-				Password, ignored if T is omitted/<code>nopass</code>. Enclose in double quotes if it is an ASCII name, but
-				could be interpreted as hex (i.e. <code>"ABCD"</code>)
-			</>
-		)
-	},
+	{name: 'S', meaning: 'Network name.'},
+	{name: 'P', meaning: 'Password. Leave it out for an open network.'},
 	{
 		name: 'H',
-		example: 'true',
-		description: 'Set only when the network is hidden.'
+		meaning: (
+			<>
+				Set to <code>true</code> if the network is hidden. Otherwise leave it out.
+			</>
+		)
 	}
 ];
 
@@ -62,8 +47,8 @@ const QrFi = () => {
 			<div className="grid items-center gap-8 sm:grid-cols-2">
 				<div className="space-y-6">
 					<p>
-						Create a QR code for users to easily connect to your WiFi network by inputting your network's credentials
-						below.
+						Make a QR code that guests scan to join your WiFi. Your details stay in this browser, but anyone who scans
+						the code can read the password, so share a guest network if you have one.
 					</p>
 					<div className="space-y-2 **:data-[slot=native-select-wrapper]:w-full">
 						<Label htmlFor="security">Network Security Protocol</Label>
@@ -103,14 +88,12 @@ const QrFi = () => {
 									autoCapitalize="none"
 									spellCheck={false}
 								/>
-								<Button
-									variant="outline"
-									size="icon"
-									aria-label={isPasswordShown ? 'Hide password' : 'Show password'}
+								<IconButton
+									label={isPasswordShown ? 'Hide password' : 'Show password'}
 									onClick={() => setIsPasswordShown(!isPasswordShown)}
 								>
 									{isPasswordShown ? <EyeOff /> : <Eye />}
-								</Button>
+								</IconButton>
 							</div>
 						</div>
 					)}
@@ -133,40 +116,40 @@ const QrFi = () => {
 					)}
 				</div>
 			</div>
+			<h2>Make it yourself</h2>
 			<p>
-				Don't trust your browser or this website? Just pipe the following string through your favorite QR code generator
-				choice:
+				The code is only text, so any QR code generator can make one from a{' '}
+				<ExternalLink href="https://github.com/zxing/zxing/wiki/Barcode-Contents#wi-fi-network-config-android-ios-11">
+					line like this
+				</ExternalLink>
+				:
 			</p>
 			<div className="flex items-center justify-between gap-2 rounded-md bg-muted p-4">
 				<code className="p-0 break-all">{exampleText}</code>
 				<CopyButton label="Copy example" text={exampleText} />
 			</div>
-			<p>
-				Order of fields does not matter. Special characters <code>\</code>, <code>;</code>, <code>,</code>,{' '}
-				<code>"</code> and <code>:</code> should be escaped with a backslash (<code>\</code>) as in MECARD encoding. For
-				example, if an SSID was literally <code>"foo;bar\baz"</code> (with double quotes part of the SSID name itself)
-				then it would be encoded like: <code className="break-all">{'WIFI:S:\\"foo\\;bar\\\\baz\\";;'}</code>
-			</p>
 			<Table>
 				<TableHeader>
 					<TableRow>
-						<TableHead>Parameter</TableHead>
-						<TableHead>Example</TableHead>
-						<TableHead>Description</TableHead>
+						<TableHead>Field</TableHead>
+						<TableHead>Meaning</TableHead>
 					</TableRow>
 				</TableHeader>
 				<TableBody>
-					{parameters.map(({name, example, description}) => (
+					{fields.map(({name, meaning}) => (
 						<TableRow key={name}>
-							<TableCell>{name}</TableCell>
 							<TableCell>
-								<code>{example}</code>
+								<code>{name}</code>
 							</TableCell>
-							<TableCell className="whitespace-normal">{description}</TableCell>
+							<TableCell className="whitespace-normal">{meaning}</TableCell>
 						</TableRow>
 					))}
 				</TableBody>
 			</Table>
+			<p>
+				In a name or password, put a backslash before any <code>\</code>, <code>;</code>, <code>,</code>, <code>"</code>{' '}
+				or <code>:</code>. For example, <code>cafe;bar</code> becomes <code>cafe\;bar</code>.
+			</p>
 		</>
 	);
 };

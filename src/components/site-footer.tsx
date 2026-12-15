@@ -1,6 +1,7 @@
 import {Code} from 'lucide-react';
 
 import {ExternalLink} from '@/components/external-link';
+import {WithTooltip} from '@/components/with-tooltip';
 import {Button} from '@/components/ui/button';
 
 const year = new Date().getFullYear();
@@ -14,11 +15,13 @@ export const SiteFooter = () => (
 			</a>
 			. All rights reserved.
 		</p>
-		<Button asChild variant="ghost" size="icon">
-			<ExternalLink href="https://github.com/oconnellj2/oconnellj2.github.io">
-				<Code />
-				<span className="sr-only">Source code</span>
-			</ExternalLink>
-		</Button>
+		<WithTooltip label="Source code">
+			<Button asChild variant="ghost" size="icon">
+				<ExternalLink href="https://github.com/oconnellj2/oconnellj2.github.io">
+					<Code />
+					<span className="sr-only">Source code</span>
+				</ExternalLink>
+			</Button>
+		</WithTooltip>
 	</footer>
 );

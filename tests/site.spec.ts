@@ -157,7 +157,18 @@ test('contact links are present and the resume is gone', async ({page}) => {
 	await expect(page.locator('a[href*=".pdf"]')).toHaveCount(0);
 });
 
-test('an unknown address falls back to the home page', async ({page}) => {
+test('an unknown address says so and leads home', async ({page}) => {
 	await page.goto('/nope');
+	await expect(page.getByRole('heading', {name: 'Page not found', exact: true})).toBeVisible();
+	await expect(page.getByText('no such file or directory: /nope')).toBeVisible();
+	await page.getByRole('link', {name: 'Go home'}).click();
 	await expect(page.getByRole('heading', {name: 'Read It Before You Send It'})).toBeVisible();
+});
+
+test('icon buttons explain themselves on keyboard focus', async ({page, isMobile}) => {
+	test.skip(isMobile, 'Phones have no keyboard focus');
+	await page.goto('/');
+	await page.getByRole('button', {name: /projects/i}).focus();
+	await page.getByRole('button', {name: /dark mode/i}).focus();
+	await expect(page.getByRole('tooltip')).toHaveText('Switch to dark mode');
 });

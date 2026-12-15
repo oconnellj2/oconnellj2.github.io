@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.3.0 - 2026-12-14
+
+- Dependencies update themselves every month if all tests pass.
+- Unknown addresses show a terminal style "page not found".
+- Icon buttons have tooltips and the password generator has a strength bar.
+- Shorter, corrected WiFi QR code instructions. Android does not support quoted names.
+- New favicon.
+
 ## 2.2.0 - 2026-12-14
 
 - Pages have real addresses such as `/qr-fi`, each with its own link preview. Old `/#/` links still work.

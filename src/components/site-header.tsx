@@ -4,6 +4,8 @@ import {Link} from 'react-router';
 
 import {GithubIcon, LinkedinIcon} from '@/components/brand-icons';
 import {ExternalLink} from '@/components/external-link';
+import {IconButton} from '@/components/icon-button';
+import {WithTooltip} from '@/components/with-tooltip';
 import {Button} from '@/components/ui/button';
 import {DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger} from '@/components/ui/dropdown-menu';
 import {useGreeting} from '@/lib/use-greeting';
@@ -19,9 +21,9 @@ const ThemeToggle = () => {
 	};
 
 	return (
-		<Button variant="ghost" size="icon" onClick={toggle} aria-label={`Switch to ${isDark ? 'light' : 'dark'} mode`}>
+		<IconButton variant="ghost" onClick={toggle} label={`Switch to ${isDark ? 'light' : 'dark'} mode`}>
 			{isDark ? <Sun /> : <Moon />}
-		</Button>
+		</IconButton>
 	);
 };
 
@@ -66,18 +68,22 @@ export const SiteHeader = () => {
 						))}
 					</DropdownMenuContent>
 				</DropdownMenu>
-				<Button asChild variant="ghost" size="icon">
-					<ExternalLink href="https://www.linkedin.com/in/jdoconnell2">
-						<LinkedinIcon />
-						<span className="sr-only">LinkedIn</span>
-					</ExternalLink>
-				</Button>
-				<Button asChild variant="ghost" size="icon">
-					<ExternalLink href="https://github.com/oconnellj2">
-						<GithubIcon />
-						<span className="sr-only">GitHub</span>
-					</ExternalLink>
-				</Button>
+				<WithTooltip label="LinkedIn">
+					<Button asChild variant="ghost" size="icon">
+						<ExternalLink href="https://www.linkedin.com/in/jdoconnell2">
+							<LinkedinIcon />
+							<span className="sr-only">LinkedIn</span>
+						</ExternalLink>
+					</Button>
+				</WithTooltip>
+				<WithTooltip label="GitHub">
+					<Button asChild variant="ghost" size="icon">
+						<ExternalLink href="https://github.com/oconnellj2">
+							<GithubIcon />
+							<span className="sr-only">GitHub</span>
+						</ExternalLink>
+					</Button>
+				</WithTooltip>
 				<ThemeToggle />
 			</div>
 		</header>

@@ -1,9 +1,10 @@
 import {useState} from 'react';
+import {cn} from 'cn';
 import {RefreshCw} from 'lucide-react';
 
 import {CopyButton} from '@/components/copy-button';
 import {ExternalLink} from '@/components/external-link';
-import {Button} from '@/components/ui/button';
+import {IconButton} from '@/components/icon-button';
 import {Card, CardContent} from '@/components/ui/card';
 import {Checkbox} from '@/components/ui/checkbox';
 import {Label} from '@/components/ui/label';
@@ -13,6 +14,7 @@ import {
 	characterTypeOf,
 	entropyBits,
 	generatePassword,
+	highestStrength,
 	strengthOf,
 	type CharacterType,
 	type PasswordOptions
@@ -46,6 +48,7 @@ const PassGen = () => {
 	const [{options, password}, setState] = useState(() => withPassword(defaultOptions));
 	const {length, types} = options;
 	const bits = entropyBits(options);
+	const strength = strengthOf(bits);
 
 	return (
 		<>
@@ -64,15 +67,24 @@ const PassGen = () => {
 						</code>
 						<div className="flex gap-2">
 							<CopyButton label="Copy password" text={password} />
-							<Button
-								variant="outline"
-								size="icon"
-								aria-label="New password"
-								onClick={() => setState(withPassword(options))}
-							>
+							<IconButton label="New password" onClick={() => setState(withPassword(options))}>
 								<RefreshCw />
-							</Button>
+							</IconButton>
 						</div>
+					</div>
+					<div className="flex items-center gap-3 text-sm">
+						<div aria-hidden="true" className="flex flex-1 gap-1">
+							{Array.from({length: highestStrength}, (_, step) => (
+								<span
+									key={step}
+									className={cn(
+										'h-1.5 flex-1 rounded-full transition-colors',
+										step < strength.level ? 'bg-foreground' : 'bg-accent'
+									)}
+								/>
+							))}
+						</div>
+						<span className="capitalize">{strength.name}</span>
 					</div>
 					<div className="space-y-2">
 						<div className="flex justify-between">
@@ -114,8 +126,8 @@ const PassGen = () => {
 			<h2>How strong is it?</h2>
 			<p>
 				This password has <strong>{Math.floor(bits)} bits of entropy</strong>, which makes it{' '}
-				<strong>{strengthOf(bits)}</strong>. If a site leaks its password database, this is how long one high-end
-				graphics card would need to guess it, on average:
+				<strong>{strength.name}</strong>. If a site leaks its password database, this is how long one high-end graphics
+				card would need to guess it, on average:
 			</p>
 			<Table>
 				<TableHeader>

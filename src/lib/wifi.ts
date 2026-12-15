@@ -1,6 +1,6 @@
 export const securityProtocols = {
 	WPA: 'WPA, WPA2 or WPA3',
-	WEP: 'WEP',
+	WEP: 'WEP (outdated)',
 	nopass: 'None (open network)'
 };
 

@@ -1,7 +1,7 @@
 import {useEffect, useState} from 'react';
 import {Copy} from 'lucide-react';
 
-import {Button} from '@/components/ui/button';
+import {IconButton} from '@/components/icon-button';
 
 export const CopyButton = ({label, text}: {label: string; text: string}) => {
 	const [message, setMessage] = useState('');
@@ -21,9 +21,9 @@ export const CopyButton = ({label, text}: {label: string; text: string}) => {
 	return (
 		<span className="flex items-center gap-2">
 			<output className="text-sm">{message}</output>
-			<Button variant="outline" size="icon" onClick={copy} aria-label={label}>
+			<IconButton onClick={copy} label={label}>
 				<Copy />
-			</Button>
+			</IconButton>
 		</span>
 	);
 };

@@ -25,3 +25,5 @@ BASE_URL=https://oconnellj2.github.io npm test
 ## Deploy
 
 Pushing to `main` runs [the workflow](.github/workflows/site.yml), which tests the site and publishes it to GitHub Pages.
+
+On the first of each month the same workflow updates the dependencies within their current major versions. If the tests pass, it commits and publishes the result. If they fail, nothing changes and GitHub emails the owner. Major versions need a manual upgrade.

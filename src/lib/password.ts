@@ -34,9 +34,17 @@ export const generatePassword = ({length, types}: PasswordOptions): string => {
 
 export const entropyBits = ({length, types}: PasswordOptions) => length * Math.log2(poolFor(types).length);
 
+const strengths = [
+	{name: 'terrible', minimumBits: 0},
+	{name: 'weak', minimumBits: 40},
+	{name: 'average', minimumBits: 60},
+	{name: 'strong', minimumBits: 80}
+];
+
+export const highestStrength = strengths.length;
+
+/** The name of the strength and its level, from 1 up to `highestStrength`. */
 export const strengthOf = (bits: number) => {
-	if (bits >= 80) return 'strong';
-	if (bits >= 60) return 'average';
-	if (bits >= 40) return 'weak';
-	return 'terrible';
+	const level = strengths.filter(({minimumBits}) => bits >= minimumBits).length;
+	return {name: strengths[level - 1].name, level};
 };

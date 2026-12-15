@@ -1,11 +1,12 @@
 import {Suspense, useEffect, useRef} from 'react';
-import {Navigate, Route, Routes, useLocation} from 'react-router';
+import {Route, Routes, useLocation} from 'react-router';
 
 import {SiteFooter} from '@/components/site-footer';
 import {SiteHeader} from '@/components/site-header';
 import Home from '@/pages/home';
+import NotFound from '@/pages/not-found';
 import {projects} from '@/projects';
-import {homePage} from '@/site-pages';
+import {homePage, notFoundPage} from '@/site-pages';
 
 const App = () => {
 	const {pathname, key} = useLocation();
@@ -13,7 +14,7 @@ const App = () => {
 	const shownKey = useRef(key);
 
 	useEffect(() => {
-		document.title = (projects.find(({path}) => path === pathname) ?? homePage).title;
+		document.title = ([homePage, ...projects].find(({path}) => path === pathname) ?? notFoundPage).title;
 		if (shownKey.current !== key) {
 			shownKey.current = key;
 			window.scrollTo(0, 0);
@@ -39,7 +40,7 @@ const App = () => {
 							{projects.map(({path, Page}) => (
 								<Route key={path} path={path} element={<Page />} />
 							))}
-							<Route path="*" element={<Navigate to="/" replace />} />
+							<Route path="*" element={<NotFound />} />
 						</Routes>
 					</div>
 				</Suspense>
