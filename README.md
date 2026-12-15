@@ -12,7 +12,7 @@ Use the Node.js version in [.nvmrc](.nvmrc).
 npm ci
 npx playwright install --only-shell chromium firefox webkit
 npm run dev    # local server
-npm run lint   # lint and formatting
+npm run lint   # types, lint and formatting, also run before each commit
 npm test       # build, then test on desktop and phone browsers
 ```
 

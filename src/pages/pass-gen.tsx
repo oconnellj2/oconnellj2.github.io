@@ -22,9 +22,9 @@ import {
 
 const typeColors: Record<CharacterType, string> = {
 	lowercase: 'text-foreground',
-	uppercase: 'text-uppercase',
-	numbers: 'text-number',
-	symbols: 'text-symbol'
+	uppercase: 'text-teal',
+	numbers: 'text-amber',
+	symbols: 'text-rose'
 };
 
 const optionalTypes: {type: CharacterType; label: string; sample: string}[] = [

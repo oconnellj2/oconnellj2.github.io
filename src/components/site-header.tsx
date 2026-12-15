@@ -36,7 +36,7 @@ export const SiteHeader = () => {
 			<Link to="/" className="font-mono text-2xl font-semibold">
 				<span className="sr-only">Home</span>
 				<span aria-hidden="true" className="whitespace-pre">
-					<span className="text-muted-foreground">~ $ </span>
+					<span className="text-muted-foreground">{'> '}</span>
 					<bdi>
 						{greeting}
 						<span className={isTyping ? undefined : 'animate-blink'}>_</span>
@@ -52,17 +52,26 @@ export const SiteHeader = () => {
 						</Button>
 					</DropdownMenuTrigger>
 					<DropdownMenuContent
+						align="end"
+						sideOffset={8}
+						collisionPadding={16}
+						className="w-88 max-w-[calc(100vw-2rem)] rounded-xl p-2 shadow-lg"
 						onCloseAutoFocus={event => {
 							// After navigation the page content takes focus instead of the menu button.
 							if (isNavigating.current) event.preventDefault();
 							isNavigating.current = false;
 						}}
 					>
-						{projects.map(({path, menuLabel, icon: Icon}) => (
-							<DropdownMenuItem key={path} asChild onSelect={() => (isNavigating.current = true)}>
-								<Link to={path} className="uppercase pointer-coarse:min-h-11">
-									<Icon />
-									{menuLabel}
+						{projects.map(({path, title, description, icon: Icon}) => (
+							<DropdownMenuItem key={path} asChild textValue={title} onSelect={() => (isNavigating.current = true)}>
+								<Link to={path} className="group/item gap-3 rounded-lg p-2">
+									<span className="flex size-10 shrink-0 items-center justify-center rounded-md border bg-background transition-colors group-focus/item:border-foreground">
+										<Icon className="size-5 text-foreground" />
+									</span>
+									<span>
+										<span className="block font-medium">{title}</span>
+										<span className="block text-xs text-muted-foreground">{description}</span>
+									</span>
 								</Link>
 							</DropdownMenuItem>
 						))}

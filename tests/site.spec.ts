@@ -1,5 +1,13 @@
 import {AxeBuilder} from '@axe-core/playwright';
-import {expect, test} from '@playwright/test';
+import {expect, test, type Page} from '@playwright/test';
+
+const expectAccessible = async (page: Page, skippedRules: string[] = []) => {
+	const {violations} = await new AxeBuilder({page})
+		.withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'])
+		.disableRules(skippedRules)
+		.analyze();
+	expect(violations.map(({id, nodes}) => `${id}: ${nodes.map(node => node.target).join(', ')}`)).toEqual([]);
+};
 
 const pages = [
 	{path: '/', heading: 'Read It Before You Send It'},
@@ -29,10 +37,7 @@ for (const {path, heading} of pages) {
 				await page.emulateMedia({colorScheme, reducedMotion: 'reduce'});
 				await page.goto(path);
 				await expect(page.getByRole('heading', {name: heading, exact: true})).toBeVisible();
-				const {violations} = await new AxeBuilder({page})
-					.withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'])
-					.analyze();
-				expect(violations.map(({id, nodes}) => `${id}: ${nodes.map(node => node.target).join(', ')}`)).toEqual([]);
+				await expectAccessible(page);
 			});
 		}
 
@@ -45,13 +50,39 @@ for (const {path, heading} of pages) {
 	});
 }
 
+for (const colorScheme of ['light', 'dark'] as const) {
+	test(`has no WCAG A/AA violations once used in ${colorScheme} mode`, async ({page}) => {
+		await page.emulateMedia({colorScheme, reducedMotion: 'reduce'});
+
+		await page.goto('/nope');
+		await expect(page.getByRole('heading', {name: 'Page not found'})).toBeVisible();
+		await expectAccessible(page);
+
+		await page.getByRole('button', {name: /projects/i}).click();
+		await expect(page.getByRole('menuitem').first()).toBeVisible();
+		// Open menus sit outside the page landmarks by design.
+		await expectAccessible(page, ['region']);
+
+		await page.getByRole('menuitem', {name: /qr-fi/i}).click();
+		await page.getByLabel('Network Name (SSID)').fill('cafe');
+		await page.getByLabel('Network Password').fill('espresso');
+		await expect(page.getByRole('button', {name: 'Download to print'})).toBeVisible();
+		await expectAccessible(page);
+
+		await page.goto('/zip-viz');
+		await page.getByPlaceholder('enter a zip').fill('80202');
+		await expect(page.getByText('Denver, CO 80202').first()).toBeVisible();
+		await expectAccessible(page);
+	});
+}
+
 test('the projects menu works with a keyboard alone', async ({page}) => {
 	await page.goto('/');
 	await page.getByRole('button', {name: /projects/i}).focus();
 	await page.keyboard.press('Enter');
-	await expect(page.getByRole('menuitem')).toHaveText([/qr-fi/i, /pass gen/i, /zip viz/i]);
+	await expect(page.getByRole('menuitem')).toHaveText([/qr-fi/i, /password generator/i, /zip viz/i]);
 	await page.keyboard.press('ArrowDown');
-	await expect(page.getByRole('menuitem', {name: /pass gen/i})).toBeFocused();
+	await expect(page.getByRole('menuitem', {name: /password generator/i})).toBeFocused();
 	await page.keyboard.press('Enter');
 	await expect(page.getByRole('heading', {name: 'Password Generator', exact: true})).toBeVisible();
 	await expect(page).toHaveTitle(/password generator/i);

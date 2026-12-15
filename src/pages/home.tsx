@@ -61,7 +61,7 @@ const Home = () => (
 				<div className="grid gap-4 sm:grid-cols-2">
 					<Card className="gap-2 border-dashed bg-transparent text-muted-foreground shadow-none">
 						<CardHeader>
-							<CardTitle className="flex items-center gap-2">
+							<CardTitle className="flex items-center gap-2 text-rose">
 								<X className="size-4" aria-hidden="true" />
 								Don't
 							</CardTitle>
@@ -73,7 +73,7 @@ const Home = () => (
 					</Card>
 					<Card className="gap-2 border-foreground">
 						<CardHeader>
-							<CardTitle className="flex items-center gap-2">
+							<CardTitle className="flex items-center gap-2 text-teal">
 								<Check className="size-4" aria-hidden="true" />
 								Do
 							</CardTitle>

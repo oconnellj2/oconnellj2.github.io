@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.4.0 - 2026-12-14
+
+- The header prompt is now `>`, and the projects menu shows an icon and description for each project.
+- Color marks the dos and don'ts on the home page.
+- A commit hook runs the type, lint and formatting checks.
+- Tailwind classes are sorted automatically, and lint covers more rules.
+- Accessibility tests cover the open menu, search results, a generated QR code and the "page not found" page.
+
 ## 2.3.0 - 2026-12-14
 
 - Dependencies update themselves twice a month if all tests pass.

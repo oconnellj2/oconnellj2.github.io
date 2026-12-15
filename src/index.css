@@ -17,9 +17,9 @@
 	--radius-xl: calc(var(--radius) + 4px);
 	--color-card: var(--card);
 	--color-card-foreground: var(--card-foreground);
-	--color-uppercase: var(--uppercase);
-	--color-number: var(--number);
-	--color-symbol: var(--symbol);
+	--color-teal: var(--teal);
+	--color-amber: var(--amber);
+	--color-rose: var(--rose);
 	--color-popover: var(--popover);
 	--color-popover-foreground: var(--popover-foreground);
 	--color-primary: var(--primary);
@@ -43,9 +43,9 @@
 	--foreground: #000;
 	--card: #fff;
 	--card-foreground: #000;
-	--uppercase: #0f766e;
-	--number: #b45309;
-	--symbol: #be123c;
+	--teal: #0f766e;
+	--amber: #b45309;
+	--rose: #be123c;
 	--popover: #fff;
 	--popover-foreground: #000;
 	--primary: #000;
@@ -69,9 +69,9 @@
 	--foreground: #fff;
 	--card: #0a0a0a;
 	--card-foreground: #fff;
-	--uppercase: #2dd4bf;
-	--number: #fbbf24;
-	--symbol: #fb7185;
+	--teal: #2dd4bf;
+	--amber: #fbbf24;
+	--rose: #fb7185;
 	--popover: #0d0d0d;
 	--popover-foreground: #fff;
 	--primary: #fff;

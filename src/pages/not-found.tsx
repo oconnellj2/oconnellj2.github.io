@@ -10,7 +10,7 @@ const NotFound = () => {
 			<h1>Page not found</h1>
 			<pre>
 				<code className="break-all">
-					<span className="text-muted-foreground">~ $ </span>cd {pathname}
+					<span className="text-muted-foreground">{'> '}</span>cd {pathname}
 					<br />
 					cd: no such file or directory: {pathname}
 				</code>

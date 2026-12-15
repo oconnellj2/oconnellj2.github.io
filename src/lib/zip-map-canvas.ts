@@ -25,6 +25,13 @@ const boundsOf = (points: ZipPoint[]) =>
 		{left: Infinity, right: -Infinity, top: Infinity, bottom: -Infinity}
 	);
 
+// A press on the map would otherwise leave a blinking text cursor in the page or the search box.
+const clearTextCursor = (event: MouseEvent) => {
+	event.preventDefault();
+	if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+	getSelection()?.removeAllRanges();
+};
+
 /** Draws the map on a canvas, because one SVG path of every dot takes too long to repaint while zooming. */
 export const createZipMap = (
 	canvas: HTMLCanvasElement,
@@ -143,13 +150,6 @@ export const createZipMap = (
 		const distance = (point: ZipPoint) => Math.hypot(point.x * scale + offsetX - x, point.y * scale + offsetY - y);
 		const nearest = zipPoints.reduce((best, point) => (distance(point) < distance(best) ? point : best));
 		if (distance(nearest) <= (event.pointerType === 'touch' ? fingerReach : mouseReach)) onPick(nearest.zipcode);
-	};
-
-	// A press on the map would otherwise leave a blinking text cursor in the page or the search box.
-	const clearTextCursor = (event: MouseEvent) => {
-		event.preventDefault();
-		if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
-		getSelection()?.removeAllRanges();
 	};
 
 	// Registered first, because the zoom behavior stops other mousedown listeners.
