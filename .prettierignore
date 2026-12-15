@@ -1,0 +1,5 @@
+dist
+package-lock.json
+src/assets/zipcodes.json
+test-results
+playwright-report

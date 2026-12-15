@@ -1,0 +1,108 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/geist-mono';
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+	--font-sans: 'Geist Variable', sans-serif;
+	--font-mono: 'Geist Mono Variable', monospace;
+	--radius-sm: calc(var(--radius) - 4px);
+	--radius-md: calc(var(--radius) - 2px);
+	--radius-lg: var(--radius);
+	--color-background: var(--background);
+	--color-foreground: var(--foreground);
+	--color-popover: var(--popover);
+	--color-popover-foreground: var(--popover-foreground);
+	--color-primary: var(--primary);
+	--color-primary-foreground: var(--primary-foreground);
+	--color-secondary: var(--secondary);
+	--color-secondary-foreground: var(--secondary-foreground);
+	--color-muted: var(--muted);
+	--color-muted-foreground: var(--muted-foreground);
+	--color-accent: var(--accent);
+	--color-accent-foreground: var(--accent-foreground);
+	--color-destructive: var(--destructive);
+	--color-border: var(--border);
+	--color-input: var(--input);
+	--color-ring: var(--ring);
+}
+
+:root {
+	color-scheme: light;
+	--radius: 0.5rem;
+	--background: #fff;
+	--foreground: #000;
+	--popover: #fff;
+	--popover-foreground: #000;
+	--primary: #000;
+	--primary-foreground: #fff;
+	--secondary: #f2f2f2;
+	--secondary-foreground: #000;
+	--muted: #f2f2f2;
+	--muted-foreground: #595959;
+	--accent: #e5e5e5;
+	--accent-foreground: #000;
+	--destructive: #000;
+	--border: #d4d4d4;
+	--input: #767676;
+	--ring: #000;
+}
+
+.dark {
+	color-scheme: dark;
+	--background: #000;
+	--foreground: #fff;
+	--popover: #0d0d0d;
+	--popover-foreground: #fff;
+	--primary: #fff;
+	--primary-foreground: #000;
+	--secondary: #1a1a1a;
+	--secondary-foreground: #fff;
+	--muted: #1a1a1a;
+	--muted-foreground: #a6a6a6;
+	--accent: #262626;
+	--accent-foreground: #fff;
+	--destructive: #fff;
+	--border: #333;
+	--input: #8c8c8c;
+	--ring: #fff;
+}
+
+@layer base {
+	* {
+		@apply border-border outline-ring;
+	}
+	body {
+		@apply bg-background font-sans text-foreground;
+	}
+	h1 {
+		@apply text-2xl font-bold uppercase;
+	}
+	h2 {
+		@apply mt-8 text-xl font-bold uppercase;
+	}
+	main a {
+		@apply underline underline-offset-4;
+	}
+	main ul {
+		@apply list-disc space-y-1 pl-6;
+	}
+	code {
+		@apply rounded-sm bg-muted px-1 py-0.5 font-mono text-[0.875em];
+	}
+	pre {
+		@apply rounded-md bg-muted p-4 font-mono text-sm whitespace-pre-wrap;
+	}
+	pre code {
+		@apply p-0;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	* {
+		animation: none !important;
+		transition: none !important;
+	}
+}
