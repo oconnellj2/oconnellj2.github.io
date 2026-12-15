@@ -42,9 +42,6 @@ const ZipViz = () => {
 				</output>
 			</div>
 			<ZipMap matches={matches} onPick={setSearch} />
-			<p className="text-sm text-muted-foreground">
-				Click a dot for its zip code. Pinch or hold Ctrl and scroll to zoom, then drag to move around.
-			</p>
 		</>
 	);
 };

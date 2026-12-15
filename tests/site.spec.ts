@@ -3,9 +3,9 @@ import {expect, test} from '@playwright/test';
 
 const pages = [
 	{path: '/', heading: 'Read It Before You Send It'},
-	{path: '/#/pass-gen', heading: 'Password Generator'},
-	{path: '/#/qr-fi', heading: 'QR-FI'},
-	{path: '/#/zip-viz', heading: 'Zip Viz'}
+	{path: '/pass-gen', heading: 'Password Generator'},
+	{path: '/qr-fi', heading: 'QR-FI'},
+	{path: '/zip-viz', heading: 'Zip Viz'}
 ];
 
 for (const {path, heading} of pages) {
@@ -67,7 +67,8 @@ test('closing the projects menu returns focus to its button', async ({page}) => 
 	await expect(button).toBeFocused();
 });
 
-test('the skip link moves focus to the content', async ({page}) => {
+test('the skip link moves focus to the content', async ({page, isMobile}) => {
+	test.skip(isMobile, 'Phones have no Tab key');
 	await page.goto('/');
 	await expect(page.getByRole('heading', {name: 'Read It Before You Send It'})).toBeVisible();
 	await page.keyboard.press('Tab');
@@ -92,7 +93,7 @@ test('the greeting changes, and holds still for visitors who prefer reduced moti
 	await page.clock.install();
 	await page.goto('/');
 	await expect(greeting).toContainText('Welcome');
-	await page.clock.runFor(7000);
+	await page.clock.runFor(8000);
 	await expect(greeting).toContainText('Bienvenue');
 
 	await page.emulateMedia({reducedMotion: 'reduce'});
@@ -125,6 +126,29 @@ test('the home page links to every project', async ({page}) => {
 	await expect(page.getByRole('heading', {name: 'Zip Viz', exact: true})).toBeVisible();
 });
 
+test('old addresses with a hash still work', async ({page}) => {
+	await page.goto('/#/pass-gen');
+	await expect(page.getByRole('heading', {name: 'Password Generator', exact: true})).toBeVisible();
+	expect(new URL(page.url()).pathname).toBe('/pass-gen');
+});
+
+test('each page has its own link preview', async ({request, baseURL}) => {
+	for (const [path, title] of [
+		['/', "James O'Connell"],
+		['/qr-fi', 'QR-FI'],
+		['/pass-gen', 'Password Generator'],
+		['/zip-viz', 'Zip Viz']
+	]) {
+		const response = await request.get(path);
+		expect(response.status()).toBe(200);
+		const html = await response.text();
+		expect(html).toContain(`<meta property="og:title" content="${title}" />`);
+		expect(html).toContain(`<meta property="og:url" content="https://oconnellj2.github.io${path}" />`);
+	}
+	const image = await request.get(`${baseURL}/preview.png`);
+	expect(image.headers()['content-type']).toBe('image/png');
+});
+
 test('contact links are present and the resume is gone', async ({page}) => {
 	await page.goto('/');
 	await expect(page.getByRole('link', {name: "James O'Connell"})).toHaveAttribute('href', 'mailto:jdo.info@pm.me');
@@ -134,6 +158,6 @@ test('contact links are present and the resume is gone', async ({page}) => {
 });
 
 test('an unknown address falls back to the home page', async ({page}) => {
-	await page.goto('/#/nope');
+	await page.goto('/nope');
 	await expect(page.getByRole('heading', {name: 'Read It Before You Send It'})).toBeVisible();
 });

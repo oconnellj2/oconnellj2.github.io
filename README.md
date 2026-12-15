@@ -10,10 +10,10 @@ Use the Node.js version in [.nvmrc](.nvmrc).
 
 ```bash
 npm ci
-npx playwright install chromium --only-shell
+npx playwright install --only-shell chromium firefox webkit
 npm run dev    # local server
 npm run lint   # lint and formatting
-npm test       # build, then test in a browser
+npm test       # build, then test on desktop and phone browsers
 ```
 
 To test the live site instead of a local build:

@@ -5,6 +5,7 @@ import {SiteFooter} from '@/components/site-footer';
 import {SiteHeader} from '@/components/site-header';
 import Home from '@/pages/home';
 import {projects} from '@/projects';
+import {homePage} from '@/site-pages';
 
 const App = () => {
 	const {pathname, key} = useLocation();
@@ -12,8 +13,7 @@ const App = () => {
 	const shownKey = useRef(key);
 
 	useEffect(() => {
-		const project = projects.find(({path}) => path === pathname);
-		document.title = project ? `${project.title} | sup` : 'sup';
+		document.title = (projects.find(({path}) => path === pathname) ?? homePage).title;
 		if (shownKey.current !== key) {
 			shownKey.current = key;
 			window.scrollTo(0, 0);

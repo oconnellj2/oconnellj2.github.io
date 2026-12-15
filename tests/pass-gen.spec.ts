@@ -3,7 +3,7 @@ import {expect, test, type Page} from '@playwright/test';
 const password = (page: Page) => page.getByRole('main').locator('code').first();
 
 test.beforeEach(async ({page}) => {
-	await page.goto('/#/pass-gen');
+	await page.goto('/pass-gen');
 	await expect(password(page)).not.toBeEmpty();
 });
 
@@ -53,13 +53,15 @@ test('passwords do not depend on Math.random', async ({page}) => {
 	expect(seen.size).toBe(3);
 });
 
-test('a new password can be generated and copied', async ({page, context}) => {
-	await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+test('a new password can be generated and copied', async ({page, context, browserName}) => {
+	if (browserName === 'chromium') await context.grantPermissions(['clipboard-read', 'clipboard-write']);
 	const first = (await password(page).textContent())!;
 	await page.getByRole('button', {name: /new password/i}).click();
 	await expect(password(page)).not.toHaveText(first);
 	await page.getByRole('button', {name: /copy password/i}).click();
 	await expect(page.getByText('Copied', {exact: true})).toBeAttached();
+	// Only Chromium lets a test read the clipboard.
+	if (browserName !== 'chromium') return;
 	expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(await password(page).textContent());
 });
 

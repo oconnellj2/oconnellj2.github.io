@@ -1,13 +1,14 @@
 import {useState} from 'react';
 import {Eye, EyeOff, QrCode} from 'lucide-react';
-import {QRCodeSVG} from 'qrcode.react';
 
 import {CopyButton} from '@/components/copy-button';
 import {Button} from '@/components/ui/button';
+import {Checkbox} from '@/components/ui/checkbox';
 import {Input} from '@/components/ui/input';
 import {Label} from '@/components/ui/label';
 import {NativeSelect, NativeSelectOption} from '@/components/ui/native-select';
 import {Table, TableBody, TableCell, TableHead, TableHeader, TableRow} from '@/components/ui/table';
+import {WifiQrCode} from '@/components/wifi-qr-code';
 import {securityProtocols, wifiQrText, type WifiNetwork} from '@/lib/wifi';
 
 const exampleText = 'WIFI:T:WPA;S:mynetwork;P:mypass;;';
@@ -42,11 +43,16 @@ const parameters = [
 				could be interpreted as hex (i.e. <code>"ABCD"</code>)
 			</>
 		)
+	},
+	{
+		name: 'H',
+		example: 'true',
+		description: 'Set only when the network is hidden.'
 	}
 ];
 
 const QrFi = () => {
-	const [network, setNetwork] = useState<WifiNetwork>({security: 'WPA', ssid: '', password: ''});
+	const [network, setNetwork] = useState<WifiNetwork>({security: 'WPA', ssid: '', password: '', isHidden: false});
 	const [isPasswordShown, setIsPasswordShown] = useState(false);
 	const qrText = wifiQrText(network);
 
@@ -66,8 +72,10 @@ const QrFi = () => {
 							value={network.security}
 							onChange={event => setNetwork({...network, security: event.target.value as WifiNetwork['security']})}
 						>
-							{securityProtocols.map(protocol => (
-								<NativeSelectOption key={protocol}>{protocol}</NativeSelectOption>
+							{Object.entries(securityProtocols).map(([value, label]) => (
+								<NativeSelectOption key={value} value={value}>
+									{label}
+								</NativeSelectOption>
 							))}
 						</NativeSelect>
 					</div>
@@ -106,10 +114,17 @@ const QrFi = () => {
 							</div>
 						</div>
 					)}
+					<Label className="min-h-6 pointer-coarse:min-h-11">
+						<Checkbox
+							checked={network.isHidden}
+							onCheckedChange={checked => setNetwork({...network, isHidden: checked === true})}
+						/>
+						Hidden network
+					</Label>
 				</div>
 				<div className="flex justify-center">
 					{qrText ? (
-						<QRCodeSVG value={qrText} size={250} marginSize={4} title={`QR code to join ${network.ssid}`} />
+						<WifiQrCode text={qrText} ssid={network.ssid} />
 					) : (
 						<div className="flex size-[250px] flex-col items-center justify-center gap-2 rounded-xl border border-dashed text-sm text-muted-foreground">
 							<QrCode className="size-10" aria-hidden="true" />

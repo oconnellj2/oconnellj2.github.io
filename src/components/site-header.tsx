@@ -26,15 +26,19 @@ const ThemeToggle = () => {
 };
 
 export const SiteHeader = () => {
-	const greeting = useGreeting();
+	const {greeting, isTyping} = useGreeting();
 	const isNavigating = useRef(false);
 
 	return (
 		<header className="flex flex-col items-center justify-between gap-2 py-8 sm:flex-row">
-			<Link to="/" className="text-3xl font-bold uppercase">
+			<Link to="/" className="font-mono text-2xl font-semibold">
 				<span className="sr-only">Home</span>
-				<span aria-hidden="true">
-					_<bdi>{greeting}</bdi>
+				<span aria-hidden="true" className="whitespace-pre">
+					<span className="text-muted-foreground">~ $ </span>
+					<bdi>
+						{greeting}
+						<span className={isTyping ? undefined : 'animate-blink'}>_</span>
+					</bdi>
 				</span>
 			</Link>
 			<div className="flex items-center">
@@ -54,7 +58,7 @@ export const SiteHeader = () => {
 					>
 						{projects.map(({path, menuLabel, icon: Icon}) => (
 							<DropdownMenuItem key={path} asChild onSelect={() => (isNavigating.current = true)}>
-								<Link to={path} className="uppercase">
+								<Link to={path} className="uppercase pointer-coarse:min-h-11">
 									<Icon />
 									{menuLabel}
 								</Link>

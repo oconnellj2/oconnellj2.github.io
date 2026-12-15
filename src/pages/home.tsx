@@ -1,7 +1,6 @@
 import {Check, X} from 'lucide-react';
 import {Link} from 'react-router';
 
-import {ExternalLink} from '@/components/external-link';
 import {Card, CardContent, CardDescription, CardHeader, CardTitle} from '@/components/ui/card';
 import {projects} from '@/projects';
 
@@ -101,9 +100,6 @@ const Home = () => (
 				</li>
 			))}
 		</ol>
-		<p className="text-sm text-muted-foreground">
-			Inspired by <ExternalLink href="https://no-slop.ai/">no-slop.ai</ExternalLink>.
-		</p>
 
 		<h2>Projects</h2>
 		<nav aria-label="Project pages" className="grid gap-4 sm:grid-cols-3">

@@ -83,7 +83,7 @@ const PassGen = () => {
 							id="length"
 							type="range"
 							min={8}
-							max={64}
+							max={32}
 							value={length}
 							onChange={event => setState(withPassword({...options, length: event.target.valueAsNumber}))}
 							className="h-6 w-full accent-foreground"
@@ -92,7 +92,7 @@ const PassGen = () => {
 					<fieldset className="flex flex-wrap justify-center gap-6">
 						<legend className="sr-only">Character types to include</legend>
 						{optionalTypes.map(({type, label, sample}) => (
-							<Label key={type} className="min-h-6">
+							<Label key={type} className="min-h-6 pointer-coarse:min-h-11">
 								<Checkbox
 									checked={types.includes(type)}
 									onCheckedChange={checked =>

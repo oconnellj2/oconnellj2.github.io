@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.2.0 - 2026-12-14
+
+- Pages have real addresses such as `/qr-fi`, each with its own link preview. Old `/#/` links still work.
+- The greeting looks and types like a terminal prompt.
+- WiFi QR codes are dotted again, follow the theme, support hidden networks and can be downloaded.
+- Zip Viz draws on a canvas, so zooming is smooth, and shows state borders.
+- Controls are larger on touch screens, and tests also run as an iPhone and a Pixel.
+
 ## 2.1.0 - 2026-12-14
 
 - New home page about reading AI output before you send it.

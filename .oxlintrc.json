@@ -2,6 +2,10 @@
 	"$schema": "./node_modules/oxlint/configuration_schema.json",
 	"plugins": ["typescript", "react", "jsx-a11y", "import"],
 	"categories": {"correctness": "error", "suspicious": "error"},
-	"rules": {"react/react-in-jsx-scope": "off", "import/no-unassigned-import": "off"},
+	"rules": {
+		"react/react-in-jsx-scope": "off",
+		"jsx-a11y/prefer-tag-over-role": "off",
+		"import/no-unassigned-import": "off"
+	},
 	"ignorePatterns": ["dist", "src/components/ui"]
 }

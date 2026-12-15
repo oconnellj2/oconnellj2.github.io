@@ -8,7 +8,13 @@ export default defineConfig({
 	forbidOnly: !!process.env.CI,
 	retries: process.env.CI ? 1 : 0,
 	reporter: process.env.CI ? [['github'], ['list']] : 'list',
-	use: {...devices['Desktop Chrome'], baseURL: liveURL ?? 'http://localhost:4173', trace: 'on-first-retry'},
+	use: {baseURL: liveURL ?? 'http://localhost:4173', trace: 'on-first-retry'},
+	projects: [
+		{name: 'chrome', use: devices['Desktop Chrome']},
+		{name: 'firefox', use: devices['Desktop Firefox']},
+		{name: 'iphone', use: devices['iPhone 15']},
+		{name: 'pixel', use: devices['Pixel 7']}
+	],
 	webServer: liveURL
 		? undefined
 		: {

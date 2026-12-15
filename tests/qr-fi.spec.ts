@@ -1,16 +1,23 @@
+import {readFile} from 'node:fs/promises';
+
 import {expect, test, type Page} from '@playwright/test';
 import jsQR from 'jsqr';
 import {PNG} from 'pngjs';
 
+// The test scanner cannot read sharp dots on high-resolution screens. Phone cameras can.
+test.use({deviceScaleFactor: 1});
+
 const code = (page: Page) => page.getByRole('main').locator('canvas, svg[role=img]');
 
-const scan = async (page: Page) => {
-	const {data, width, height} = PNG.sync.read(await code(page).screenshot());
+const decode = (image: Buffer) => {
+	const {data, width, height} = PNG.sync.read(image);
 	return jsQR(new Uint8ClampedArray(data), width, height)?.data;
 };
 
+const scan = async (page: Page) => decode(await code(page).screenshot());
+
 test.beforeEach(async ({page}) => {
-	await page.goto('/#/qr-fi');
+	await page.goto('/qr-fi');
 });
 
 test('there is no code until a network is entered', async ({page}) => {
@@ -52,4 +59,35 @@ test('the password can be shown and hidden', async ({page}) => {
 	await expect(field).toHaveAttribute('type', 'text');
 	await page.getByRole('button', {name: /hide password/i}).click();
 	await expect(field).toHaveAttribute('type', 'password');
+});
+
+test('a hidden network is marked as hidden', async ({page}) => {
+	await page.getByLabel(/security/i).selectOption('nopass');
+	await page.getByLabel(/network name/i).fill('cafe');
+	await page.getByRole('checkbox', {name: /hidden network/i}).click();
+	await expect.poll(() => scan(page)).toBe('WIFI:T:nopass;S:cafe;H:true;;');
+});
+
+test('the code changes color with the theme', async ({page}) => {
+	await page.emulateMedia({colorScheme: 'light'});
+	await page.reload();
+	await page.getByLabel(/security/i).selectOption('nopass');
+	await page.getByLabel(/network name/i).fill('cafe');
+	const colors = () =>
+		code(page).evaluate(svg => [getComputedStyle(svg).backgroundColor, getComputedStyle(svg.firstElementChild!).fill]);
+	const [black, white] = ['rgb(0, 0, 0)', 'rgb(255, 255, 255)'];
+	await expect.poll(colors).toEqual([white, black]);
+	await page.getByRole('button', {name: /dark mode/i}).click();
+	await expect.poll(colors).toEqual([black, white]);
+});
+
+test('the downloaded code is black on white and scans', async ({page}) => {
+	await page.emulateMedia({colorScheme: 'dark'});
+	await page.getByLabel(/security/i).selectOption('nopass');
+	await page.getByLabel(/network name/i).fill('cafe');
+	const downloading = page.waitForEvent('download');
+	await page.getByRole('button', {name: /download/i}).click();
+	const image = await readFile(await (await downloading).path());
+	expect([...PNG.sync.read(image).data.subarray(0, 3)]).toEqual([255, 255, 255]);
+	expect(decode(image)).toBe('WIFI:T:nopass;S:cafe;;');
 });

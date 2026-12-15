@@ -5,7 +5,7 @@ const zoomLevel = (page: Page) => page.getByRole('status', {name: 'Zoom level'})
 const map = (page: Page) => page.getByRole('img', {name: /map of the united states/i});
 
 test.beforeEach(async ({page}) => {
-	await page.goto('/#/zip-viz');
+	await page.goto('/zip-viz');
 });
 
 test('a full zip code names its location', async ({page}) => {
@@ -48,7 +48,8 @@ test('the map zooms with its buttons', async ({page}) => {
 	await expect(zoomLevel(page)).toHaveText('1×');
 });
 
-test('scrolling moves the page, and scrolling with Ctrl zooms the map', async ({page}) => {
+test('scrolling moves the page, and scrolling with Ctrl zooms the map', async ({page, isMobile}) => {
+	test.skip(isMobile, 'Phones have no scroll wheel');
 	await page.setViewportSize({width: 1000, height: 500});
 	await map(page).hover();
 	const before = await page.evaluate(() => scrollY);
@@ -72,9 +73,18 @@ test('a search zooms to its matches and clearing it zooms back out', async ({pag
 
 test('clicking a dot looks up its zip code', async ({page}) => {
 	// Utqiagvik, Alaska has no close neighbors on the map.
-	const [x, y] = geoAlbersUsa().translate([487.5, 305])([-156.8, 71.2])!;
+	const [x, y] = geoAlbersUsa().scale(1300).translate([487.5, 305])([-156.8, 71.2])!;
 	const box = (await map(page).boundingBox())!;
 	await map(page).click({position: {x: (x / 975) * box.width, y: (y / 610) * box.height}});
 	await expect(page.getByPlaceholder('enter a zip')).toHaveValue('99723');
 	await expect(zoomLevel(page)).toHaveText('12×');
+});
+
+test('using the map leaves no text cursor behind', async ({page}) => {
+	const input = page.getByPlaceholder('enter a zip');
+	await input.fill('80202');
+	await expect(zoomLevel(page)).toHaveText('12×');
+	await map(page).click();
+	await expect(input).not.toBeFocused();
+	expect(await page.evaluate(() => getSelection()?.type)).toBe('None');
 });

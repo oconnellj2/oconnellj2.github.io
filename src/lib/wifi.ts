@@ -1,11 +1,22 @@
-export const securityProtocols = ['WPA', 'WEP', 'nopass'] as const;
+export const securityProtocols = {
+	WPA: 'WPA, WPA2 or WPA3',
+	WEP: 'WEP',
+	nopass: 'None (open network)'
+};
 
-export type WifiNetwork = {security: (typeof securityProtocols)[number]; ssid: string; password: string};
+export type WifiNetwork = {
+	security: keyof typeof securityProtocols;
+	ssid: string;
+	password: string;
+	isHidden: boolean;
+};
 
 const escape = (value: string) => value.replace(/[\\;,":]/g, '\\$&');
 
-export const wifiQrText = ({security, ssid, password}: WifiNetwork) => {
-	if (!ssid) return null;
-	if (security === 'nopass') return `WIFI:T:nopass;S:${escape(ssid)};;`;
-	return password ? `WIFI:T:${security};S:${escape(ssid)};P:${escape(password)};;` : null;
+export const wifiQrText = ({security, ssid, password, isHidden}: WifiNetwork) => {
+	const isOpen = security === 'nopass';
+	if (!ssid || (!isOpen && !password)) return null;
+	const passwordField = isOpen ? '' : `P:${escape(password)};`;
+	const hiddenField = isHidden ? 'H:true;' : '';
+	return `WIFI:T:${security};S:${escape(ssid)};${passwordField}${hiddenField};`;
 };
