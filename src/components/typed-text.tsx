@@ -28,18 +28,24 @@ export const TypedText = ({
 		return () => clearTimeout(timer);
 	}, [isTyping, typed, text, keystrokeMs]);
 
-	const cursor = wasTyped && typed >= 0 && (
-		<span aria-hidden="true" className={isTyping ? 'absolute' : 'absolute animate-cursor'}>
-			_
-		</span>
-	);
+	const shown = text.slice(0, Math.max(typed, 0));
 
 	return (
 		<span ref={ref}>
-			{text.slice(0, Math.max(typed, 0))}
-			{isTyping && cursor}
-			<span className="opacity-0">{text.slice(Math.max(typed, 0))}</span>
-			{!isTyping && cursor}
+			{shown.slice(0, -1)}
+			{/* The cursor hangs on the last letter. By itself, Chrome can put it on the line below a heading that wraps. */}
+			<span className="relative">
+				{shown.slice(-1)}
+				{wasTyped && shown && (
+					<span
+						aria-hidden="true"
+						className={`absolute bottom-0 left-full leading-[normal] ${isTyping ? '' : 'animate-cursor'}`}
+					>
+						_
+					</span>
+				)}
+			</span>
+			<span className="opacity-0">{text.slice(shown.length)}</span>
 		</span>
 	);
 };

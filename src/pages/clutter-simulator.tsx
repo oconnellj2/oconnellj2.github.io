@@ -3,14 +3,11 @@ import {
 	Archive,
 	ArrowDown,
 	ArrowUpRight,
-	AudioWaveform,
 	ChartColumn,
 	Clock,
 	Contrast,
-	Crosshair,
 	Diff,
 	FileText,
-	GitCompare,
 	Layers,
 	Mountain,
 	MountainSnow,
@@ -46,24 +43,6 @@ const heroSpecs = [
 	{name: 'Mission', value: mars.radar},
 	{name: 'Acquired', value: '2009-05-01 04:55 UTC'},
 	{name: 'Altitude', value: '318.7 km'}
-];
-
-const answer = [
-	{
-		icon: Crosshair,
-		title: 'Measure the surface',
-		body: 'MOLA timed laser pulses to the ground and back. Its map of Mars has a height every 463 m from north to south.'
-	},
-	{
-		icon: AudioWaveform,
-		title: 'Simulate its echoes',
-		body: 'The simulator flies the same track over that map, and works out when each slope should echo.'
-	},
-	{
-		icon: GitCompare,
-		title: 'Compare the two',
-		body: 'An echo in both can be surface clutter. An echo only in the radargram needs another explanation.'
-	}
 ];
 
 const method = [
@@ -330,16 +309,23 @@ const ClutterSimulator = () => (
 		<Hero />
 
 		<Section kicker="The problem" title="An echo does not say where it came from">
-			<p className="max-w-2xl text-lg text-pretty">
-				A sounding radar looks for layers below the ground. It measures how long an echo takes, but not which direction
-				it came from. A slope to the side can echo at the same time as a buried layer, and look just like it. That is
-				surface clutter.
-			</p>
+			<div className="max-w-2xl space-y-4 text-lg text-pretty">
+				<p>
+					A sounding radar looks for layers below the ground. It measures how long an echo takes, but not which
+					direction it came from. A slope to the side can echo at the same time as a buried layer, and look just like
+					it. That is surface clutter.
+				</p>
+				<p>
+					Those layers are worth getting right. Ice on Mars records its past climate, and buried lava on the Moon
+					records its volcanic past. On Earth, the thickness of glaciers shows how much they can add to sea level.
+					Mistake a hillside for a layer, and you map ice that is not there.
+				</p>
+			</div>
 		</Section>
 		<div className="full-bleed border-y">
 			<ScrollStage
 				name="The problem"
-				label="Diagram, not to scale. A pulse spreads out from a radar above the ground. It reaches a buried layer straight below and a hillside off to the side at the same moment, so both echoes land on the same spot of the radar image."
+				label="Diagram, not to scale. A pulse spreads out from a radar above the ground. It reaches a buried layer at nadir, straight below, and an off-nadir hillside to the side at the same moment, so both echoes land on the same spot of the radar image."
 				steps={echoSteps}
 			>
 				<EchoDiagram />
@@ -356,20 +342,10 @@ const ClutterSimulator = () => (
 					laser can measure from above. On Mars, the Mars Orbiter Laser Altimeter (MOLA) did that from orbit.
 				</p>
 				<p>
-					That matters because laser light stops at the surface, while radar waves go on into the ground. A simulation
-					built on MOLA heights knows nothing about what is buried. If it shows an echo, the surface alone is enough to
-					explain it.
+					A laser stops at the surface, while radar goes on into the ground. So a simulation built on MOLA heights
+					contains surface echoes and nothing else.
 				</p>
 			</div>
-			<ol className="grid gap-px border bg-border sm:grid-cols-3">
-				{answer.map(({icon: Icon, title, body}) => (
-					<li key={title} className="space-y-2 bg-background p-4 sm:p-5">
-						<Icon className="size-6" strokeWidth={1.5} aria-hidden="true" />
-						<h3 className="font-semibold">{title}</h3>
-						<p className="text-sm leading-6 text-muted-foreground">{body}</p>
-					</li>
-				))}
-			</ol>
 			<p className="max-w-2xl text-lg text-pretty">Every echo in the radargram then gets one of two colors.</p>
 			<dl className="grid gap-4 sm:grid-cols-2">
 				<div className="space-y-2 rounded-xl border bg-card p-6">

@@ -10,12 +10,12 @@ export const echoSteps: Step[] = [
 	{
 		short: 'Ground',
 		title: 'The ground echoes first',
-		body: 'The ground right below is the closest, so its echo comes back first. Part of the pulse goes on into the ground.'
+		body: 'The point straight below the radar is called nadir. Here it is the closest ground, so its echo comes back first. Part of the pulse goes on into the ground.'
 	},
 	{
 		short: 'Layer',
 		title: 'Two echoes at the same moment',
-		body: 'The pulse reaches a buried layer, A. At the same moment it reaches a hillside off to the side, B. Both are equally far from the radar.'
+		body: 'The pulse reaches a buried layer at nadir, A. At the same moment it reaches a hillside to the side, or off-nadir, B. Both are equally far from the radar.'
 	},
 	{
 		short: 'Image',
@@ -160,6 +160,12 @@ export const EchoDiagram = () => (
 			</text>
 			<text x={image.x} y={image.top - 10} textAnchor="middle">
 				Image
+			</text>
+			<text x={radar.x + 12} y={250} style={{opacity: from(1)}}>
+				Nadir
+			</text>
+			<text x={660} y={172} style={{opacity: from(2)}}>
+				Off-nadir
 			</text>
 			<text x={590} y={ground + 26} className={groundOutline}>
 				Ground

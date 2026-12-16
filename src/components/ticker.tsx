@@ -28,9 +28,7 @@ export const Ticker = ({value}: {value: string}) => {
 						</span>
 					) : (
 						// oxlint-disable-next-line react/no-array-index-key -- characters repeat and have no identity
-						<span key={index} className={character === ':' ? 'animate-blink' : undefined}>
-							{character}
-						</span>
+						<span key={index}>{character}</span>
 					)
 				)}
 			</span>

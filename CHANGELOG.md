@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.5.1 - 2026-12-16
+
+- The Clutter Simulator page says why buried layers matter, and its diagram names nadir and off-nadir.
+- The scan line at the top of that page fades out softly.
+- The typing cursor stays next to the last letter of a heading that wraps.
+
 ## 2.5.0 - 2026-12-16
 
 - New page about the Clutter Simulator, with real radar images of Mars, the Moon and Earth that change as you scroll.
