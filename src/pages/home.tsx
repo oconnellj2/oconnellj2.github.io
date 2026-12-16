@@ -102,7 +102,7 @@ const Home = () => (
 		</ol>
 
 		<h2>Projects</h2>
-		<nav aria-label="Project pages" className="grid gap-4 sm:grid-cols-3">
+		<nav aria-label="Project pages" className="grid gap-4 sm:grid-cols-2">
 			{projects.map(({path, title, description, icon: Icon}) => (
 				<Link key={path} to={path} className="group rounded-xl no-underline">
 					<Card className="h-full gap-4 transition group-hover:-translate-y-1 group-hover:border-foreground group-hover:shadow-md">

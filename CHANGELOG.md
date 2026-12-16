@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.5.0 - 2026-12-16
+
+- New page about the Clutter Simulator, with real radar images of Mars, the Moon and Earth that change as you scroll.
+- A slider compares what the radar recorded, what the surface alone returns, and the two combined.
+- Headings and commands are typed, and numbers roll into place, unless the visitor prefers reduced motion.
+- A click on a rail or a slider glides to its place.
+- The home page shows its four projects in two columns.
+
 ## 2.4.0 - 2026-12-14
 
 - The header prompt is now `>`, and the projects menu shows an icon and description for each project.

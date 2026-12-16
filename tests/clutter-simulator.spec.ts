@@ -1,0 +1,272 @@
+import {expect, test, type Locator, type Page} from '@playwright/test';
+import {PNG} from 'pngjs';
+
+const worldFigure = (page: Page, world: string) =>
+	page
+		.getByRole('navigation', {name: `${world}, steps`})
+		.locator('..')
+		.getByRole('img');
+const compareFigure = (page: Page) => page.getByRole('slider', {name: 'Layers'}).locator('../../..').getByRole('img');
+
+/** Names the layer that a part of a figure shows, by its colors. Recordings are gray, and simulations only have orange. */
+const layerOf = ({data, width, height}: PNG, from: number, to: number) => {
+	let orange = 0;
+	let blue = 0;
+	let pixels = 0;
+	for (let index = 0; index < width * height; index++) {
+		const column = (index % width) / width;
+		if (column < from || column >= to) continue;
+		const warmth = data[index * 4] - data[index * 4 + 2];
+		if (warmth > 40) orange++;
+		if (warmth < -40) blue++;
+		pixels++;
+	}
+	if (blue / pixels > 0.1) return 'combined';
+	return orange / pixels > 0.05 ? 'simulated' : 'recorded';
+};
+const layerShown = async (figure: Locator) => layerOf(PNG.sync.read(await figure.screenshot()), 0, 1);
+
+/** Scrolls until a heading is in the space below the figure, or partway to the next one. */
+const scrollToStep = (page: Page, title: string, extra = 0) =>
+	page.getByRole('heading', {name: title}).evaluate((heading, rest) => {
+		const line = innerHeight * 0.78;
+		scrollTo({top: scrollY + heading.getBoundingClientRect().top - line + rest, behavior: 'instant'});
+	}, extra);
+
+/** The page slides in, and a press in that time can miss its target. */
+const entranceEnds = (page: Page) =>
+	expect.poll(() => page.evaluate(() => document.querySelector('main > div')!.getAnimations().length)).toBe(0);
+
+test.beforeEach(async ({page}) => {
+	await page.goto('/clutter-simulator');
+	await expect(page.getByRole('heading', {level: 1})).toBeVisible();
+});
+
+test('scrolling through the steps of Mars shows the recording, the simulation and the two combined', async ({page}) => {
+	for (const [title, layer] of [
+		['What the radar recorded', 'recorded'],
+		['What the surface alone returns', 'simulated'],
+		['The two together', 'combined'],
+		['What the radar recorded', 'recorded']
+	]) {
+		await scrollToStep(page, title);
+		await expect(page.getByRole('heading', {name: title})).toBeInViewport();
+		await expect.poll(() => layerShown(worldFigure(page, 'Mars'))).toBe(layer);
+	}
+});
+
+test('the rail under the figure leads to its steps', async ({page}) => {
+	const rail = page.getByRole('navigation', {name: 'Mars, steps'});
+	const simulated = rail.getByRole('button', {name: 'Simulation'});
+	// WebKit drops a smooth scroll that starts while the page still slides in, sooner than anyone could get here.
+	await entranceEnds(page);
+	await simulated.press('Enter');
+	await expect(page.getByRole('heading', {name: 'What the surface alone returns'})).toBeInViewport();
+	await expect(simulated).toHaveAttribute('aria-current', 'step');
+	await expect(rail.locator('[aria-current]')).toHaveCount(1);
+	await expect.poll(() => layerShown(worldFigure(page, 'Mars'))).toBe('simulated');
+	await expect(simulated).toBeFocused();
+
+	for (const button of await rail.getByRole('button').all()) {
+		const {width, height} = (await button.boundingBox())!;
+		expect(Math.min(width, height)).toBeGreaterThanOrEqual(44);
+	}
+});
+
+for (const [reducedMotion, behavior] of [
+	['no-preference', 'one layer wipes over the other'],
+	['reduce', 'the layers switch at once for visitors who prefer reduced motion']
+] as const) {
+	test(`between two steps ${behavior}`, async ({page}) => {
+		// The page follows the setting without a reload.
+		await page.emulateMedia({reducedMotion});
+		await scrollToStep(page, 'What the radar recorded');
+		await expect.poll(() => layerShown(worldFigure(page, 'Mars'))).toBe('recorded');
+		await page.waitForLoadState('networkidle');
+
+		const wayToNext = await page.evaluate(() => {
+			const tops = ['What the radar recorded', 'What the surface alone returns'].map(
+				title =>
+					[...document.querySelectorAll('h3')]
+						.find(({textContent}) => textContent.includes(title))!
+						.getBoundingClientRect().top
+			);
+			return tops[1] - tops[0];
+		});
+		const sides = new Set<string>();
+		for (const share of [0, 0.3, 0.4, 0.45, 0.5, 0.55, 0.6, 0.7, 1]) {
+			await scrollToStep(page, 'What the radar recorded', wayToNext * share);
+			await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+			const image = PNG.sync.read(await worldFigure(page, 'Mars').screenshot());
+			sides.add(`${layerOf(image, 0, 0.25)} | ${layerOf(image, 0.75, 1)}`);
+		}
+		const whole = ['recorded | recorded', 'simulated | simulated'];
+		expect([...sides]).toEqual(reducedMotion === 'reduce' ? whole : [whole[0], 'simulated | recorded', whole[1]]);
+	});
+}
+
+test('every radar image has loaded by the time its figure is on screen', async ({page}) => {
+	for (const world of ['Mars', 'Lunar', 'Earth']) {
+		const figure = worldFigure(page, world);
+		await figure.scrollIntoViewIfNeeded();
+		await expect
+			.poll(() =>
+				figure.locator('img').evaluateAll((images: HTMLImageElement[]) => images.map(image => image.naturalWidth > 0))
+			)
+			.toEqual([true, true, true]);
+	}
+});
+
+test('the layers can be compared with a keyboard alone', async ({page}) => {
+	const slider = page.getByRole('slider', {name: 'Layers'});
+	await slider.focus();
+	await page.keyboard.press('Home');
+	await expect(slider).toHaveAttribute('aria-valuetext', 'Radargram only');
+	await expect.poll(() => layerShown(compareFigure(page))).toBe('recorded');
+
+	await page.keyboard.press('ArrowRight');
+	await expect(slider).toHaveAttribute('aria-valuetext', '1% Simulation on the left, 99% Radargram on the right');
+
+	await page.keyboard.press('End');
+	await expect(slider).toHaveAttribute('aria-valuetext', 'Combined only');
+	await expect.poll(() => layerShown(compareFigure(page))).toBe('combined');
+
+	await page.getByRole('button', {name: 'Simulation', exact: true}).press('Enter');
+	await expect(slider).toHaveAttribute('aria-valuetext', 'Simulation only');
+	await expect.poll(() => layerShown(compareFigure(page))).toBe('simulated');
+});
+
+test('choosing a world changes the images to compare', async ({page}) => {
+	const imagesShown = () =>
+		compareFigure(page)
+			.locator('img')
+			.evaluateAll((images: HTMLImageElement[]) => images.map(image => image.currentSrc));
+	await page.getByRole('radio', {name: 'Mars'}).focus();
+	await expect.poll(async () => (await imagesShown()).every(Boolean)).toBe(true);
+	const mars = await imagesShown();
+
+	await page.keyboard.press('ArrowRight');
+	await expect(page.getByRole('radio', {name: 'Lunar'})).toBeChecked();
+	await expect(compareFigure(page)).toHaveAccessibleName(/tycho/i);
+	await expect
+		.poll(async () => (await imagesShown()).filter(source => source && !mars.includes(source)))
+		.toHaveLength(3);
+});
+
+test('typed commands and rolling numbers end up complete', async ({page}) => {
+	const terminal = page.locator('pre');
+	await terminal.scrollIntoViewIfNeeded();
+	const untyped = () =>
+		terminal.locator('span:not([aria-hidden])').evaluateAll(parts =>
+			parts
+				.filter(part => getComputedStyle(part).opacity === '0')
+				.map(part => part.textContent)
+				.join('')
+		);
+	await expect.poll(untyped, {timeout: 15_000}).toBe('');
+	await expect(terminal).toContainText('make run s_01294501');
+
+	const altitude = page.getByRole('definition').filter({hasText: '318.7'}).last();
+	await altitude.scrollIntoViewIfNeeded();
+	// Each digit is a strip from 0 to 9, and the number is what its window shows.
+	const digitsShown = () =>
+		altitude.locator('[aria-hidden] > span').evaluateAll(windows =>
+			windows
+				.map(shown => {
+					const {top, height} = shown.getBoundingClientRect();
+					const inWindow = [...shown.querySelectorAll('span > span')].find(
+						digit => Math.abs(digit.getBoundingClientRect().top - top) < height / 4
+					);
+					return (inWindow ?? shown).textContent;
+				})
+				.join('')
+		);
+	await expect.poll(digitsShown).toBe('318.7');
+});
+
+test('a click on a layer glides there', async ({page}) => {
+	const slider = page.getByRole('slider', {name: 'Layers'});
+	await slider.scrollIntoViewIfNeeded();
+	const places = await slider.evaluate(async input => {
+		const shown = () => Number(input.closest<HTMLElement>('[style*="--step"]')!.style.getPropertyValue('--step'));
+		const seen = new Set<number>();
+		[...document.querySelectorAll('button')].find(({textContent}) => textContent === 'Combined')!.click();
+		while (shown() !== 2) {
+			await new Promise(requestAnimationFrame);
+			seen.add(shown());
+		}
+		return seen.size;
+	});
+	expect(places).toBeGreaterThan(3);
+	await expect(slider).toHaveValue('2');
+});
+
+test('the symbols at the top lead to the worlds', async ({page}) => {
+	await page.getByRole('navigation', {name: 'Worlds'}).getByRole('button', {name: 'Lunar'}).click();
+	const heading = page.getByRole('heading', {name: 'Tycho Crater'});
+	await expect(heading).toBeFocused();
+	await expect(heading).toBeInViewport();
+});
+
+test('the typing cursor never covers the logo', async ({page}) => {
+	const heading = page.getByRole('heading', {name: 'Archived at NASA'});
+	const cursor = heading.locator('span[aria-hidden]');
+	await heading.scrollIntoViewIfNeeded();
+	await expect(cursor).toHaveCSS('animation-name', 'cursor');
+	const logo = (await heading.getByRole('img').boundingBox())!;
+	const {x} = (await cursor.boundingBox())!;
+	expect(x).toBeGreaterThanOrEqual(logo.x + logo.width - 1);
+});
+
+test('a click on the rail changes the figure gradually', async ({page}) => {
+	const rail = page.getByRole('navigation', {name: 'Mars, steps'});
+	await entranceEnds(page);
+	await rail.getByRole('button').first().click();
+	await expect(rail.getByRole('button').first()).toHaveAttribute('aria-current', 'step');
+	const milliseconds = await rail.evaluate(async element => {
+		const stage = element.closest<HTMLElement>('[style*="--step"]')!;
+		const step = () => Number(stage.style.getPropertyValue('--step'));
+		while (step() !== 0) await new Promise(requestAnimationFrame);
+		element.querySelectorAll('button')[1].click();
+		while (step() < 0.05) await new Promise(requestAnimationFrame);
+		const start = performance.now();
+		while (step() < 0.95) await new Promise(requestAnimationFrame);
+		return performance.now() - start;
+	});
+	expect(milliseconds).toBeGreaterThan(250);
+});
+
+test('a press anywhere on the slider glides there', async ({page}) => {
+	const slider = page.getByRole('slider', {name: 'Layers'});
+	await entranceEnds(page);
+	await slider.scrollIntoViewIfNeeded();
+	const {x, y, width, height} = (await slider.boundingBox())!;
+	// Keeps every place that is shown, from before the first press.
+	const places = await slider.evaluateHandle(input => {
+		const stage = input.closest<HTMLElement>('[style*="--step"]')!;
+		const seen: number[] = [];
+		const look = () => {
+			seen.push(Number(stage.style.getPropertyValue('--step')));
+			requestAnimationFrame(look);
+		};
+		look();
+		return seen;
+	});
+	// The knob starts at a quarter of the line. The first press is right next to it, and the others are further away.
+	for (const pixels of [x + 22 + (width - 44) / 4 + 26, x + width * 0.9, x + width * 0.3]) {
+		await places.evaluate(seen => seen.splice(0, seen.length - 1));
+		await page.mouse.move(pixels, y + height / 2);
+		await page.mouse.down();
+		// A hand is never quite still.
+		await page.mouse.move(pixels + 1, y + height / 2);
+		await page.mouse.up();
+		const picked = Number(await slider.inputValue());
+		await expect.poll(() => places.evaluate(seen => seen.at(-1))).toBe(picked);
+
+		const seen = await places.jsonValue();
+		const way = Math.abs(picked - seen[0]);
+		const largestMove = Math.max(...seen.slice(1).map((value, index) => Math.abs(value - seen[index])));
+		expect(way).toBeGreaterThan(0.02);
+		expect(largestMove).toBeLessThan(way / 2);
+	}
+});

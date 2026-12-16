@@ -4,11 +4,18 @@
 @import '@fontsource-variable/geist-mono';
 
 @custom-variant dark (&:is(.dark *));
+/* A phone on its side: too short to stack a figure on its text. */
+@custom-variant short (@media (max-height: 500px) and (min-width: 600px));
+/* A page at 400% zoom: too small to keep a figure on screen. */
+@custom-variant tiny (@media (max-height: 400px) and (max-width: 599px));
 
 @theme inline {
 	--font-sans: 'Geist Variable', sans-serif;
 	--font-mono: 'Geist Mono Variable', monospace;
 	--animate-blink: blink 1.1s step-end infinite;
+	--animate-cursor: cursor 2.2s step-end forwards;
+	--animate-reveal: reveal 2.4s 0.6s cubic-bezier(0.6, 0, 0.2, 1) backwards;
+	--animate-sweep: sweep 2.4s 0.6s cubic-bezier(0.6, 0, 0.2, 1) both;
 	--radius-sm: calc(var(--radius) - 4px);
 	--radius-md: calc(var(--radius) - 2px);
 	--radius-lg: var(--radius);
@@ -20,6 +27,9 @@
 	--color-teal: var(--teal);
 	--color-amber: var(--amber);
 	--color-rose: var(--rose);
+	--color-explained: var(--explained);
+	--color-unexplained: var(--unexplained);
+	--color-stage: #05070e;
 	--color-popover: var(--popover);
 	--color-popover-foreground: var(--popover-foreground);
 	--color-primary: var(--primary);
@@ -46,6 +56,9 @@
 	--teal: #0f766e;
 	--amber: #b45309;
 	--rose: #be123c;
+	/* Radar echoes that the surface explains, and those that it does not. */
+	--explained: #b84000;
+	--unexplained: #1a62a8;
 	--popover: #fff;
 	--popover-foreground: #000;
 	--primary: #000;
@@ -72,6 +85,8 @@
 	--teal: #2dd4bf;
 	--amber: #fbbf24;
 	--rose: #fb7185;
+	--explained: #f99a45;
+	--unexplained: #82bdf7;
 	--popover: #0d0d0d;
 	--popover-foreground: #fff;
 	--primary: #fff;
@@ -95,12 +110,100 @@
 	}
 }
 
+/* A cursor that blinks twice after the last letter, and is gone. */
+@keyframes cursor {
+	25%,
+	75%,
+	to {
+		opacity: 0;
+	}
+	50% {
+		opacity: 1;
+	}
+}
+
+@keyframes reveal {
+	from {
+		clip-path: inset(0 100% 0 0);
+	}
+	/* Without an end to move to, the image would appear at once halfway through. */
+	to {
+		clip-path: inset(0);
+	}
+}
+
+@keyframes sweep {
+	from {
+		left: 0;
+	}
+	95% {
+		opacity: 1;
+	}
+	to {
+		left: 100%;
+		opacity: 0;
+	}
+}
+
+/* As wide as the window, from inside the centered column. */
+@utility full-bleed {
+	width: 100vw;
+	margin-inline: calc(50% - 50vw);
+}
+
+/* Only the corners of a border, in the text color. */
+@utility corner-brackets {
+	--corner: 0.875rem 0.875rem no-repeat;
+	background:
+		conic-gradient(from 90deg at 2px 2px, transparent 90deg, currentColor 0) 0 0 / var(--corner),
+		conic-gradient(from 180deg at calc(100% - 2px) 2px, transparent 90deg, currentColor 0) 100% 0 / var(--corner),
+		conic-gradient(from 0deg at 2px calc(100% - 2px), transparent 90deg, currentColor 0) 0 100% / var(--corner),
+		conic-gradient(from -90deg at calc(100% - 2px) calc(100% - 2px), transparent 90deg, currentColor 0) 100% 100% /
+			var(--corner);
+}
+
+/* A range input drawn as a ruler with three stops. The handle is 44px wide, so the line ends 22px from the edges. */
+/* A line with three marks. Its own knob is clear, because the one to see is drawn on top and glides. */
+@utility layer-slider {
+	--mark: linear-gradient(var(--foreground) 0 0);
+	display: block;
+	width: 100%;
+	height: 2.75rem;
+	appearance: none;
+	cursor: pointer;
+	touch-action: pan-y;
+	background:
+		var(--mark) center / calc(100% - 44px) 1px no-repeat,
+		var(--mark) 22px 50% / 1px 0.875rem no-repeat,
+		var(--mark) center / 1px 0.875rem no-repeat,
+		var(--mark) calc(100% - 22px) 50% / 1px 0.875rem no-repeat;
+
+	&::-webkit-slider-thumb {
+		appearance: none;
+		width: 44px;
+		height: 44px;
+		border: 0;
+		background: none;
+	}
+	&::-moz-range-thumb {
+		box-sizing: border-box;
+		width: 44px;
+		height: 44px;
+		border: 0;
+		background: none;
+	}
+}
+
 @layer base {
 	* {
 		@apply border-border outline-ring;
 	}
 	body {
 		@apply bg-background font-sans text-foreground;
+	}
+	/* 100vw includes the scroll bar, so full-bleed parts are a little wider than the page. */
+	#root {
+		@apply overflow-x-clip;
 	}
 	/* A dot grid that fades out below the header. */
 	body::before {
