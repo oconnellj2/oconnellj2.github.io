@@ -260,3 +260,21 @@ test('a press anywhere on the slider glides there', async ({page}) => {
 		expect(largestMove).toBeLessThan(way / 2);
 	}
 });
+
+test('the cursor ends right after the last letter of every heading', async ({page}) => {
+	await entranceEnds(page);
+	for (const heading of await page.locator('h1, h2').filter({visible: true}).all()) {
+		await heading.scrollIntoViewIfNeeded();
+		const cursor = heading.locator('[aria-hidden]');
+		await expect(cursor).toHaveCSS('animation-name', 'cursor');
+		const {right, up} = await cursor.evaluate(element => {
+			const letter = document.createRange();
+			letter.selectNodeContents(element.previousSibling!);
+			const letterBox = letter.getBoundingClientRect();
+			const cursorBox = element.getBoundingClientRect();
+			return {right: cursorBox.left - letterBox.right, up: letterBox.bottom - cursorBox.bottom};
+		});
+		expect(Math.abs(right)).toBeLessThan(4);
+		expect(Math.abs(up)).toBeLessThan(4);
+	}
+});
