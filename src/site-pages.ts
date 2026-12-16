@@ -15,6 +15,11 @@ export const notFoundPage: SitePage = {
 };
 
 export const projectPages = {
+	clutterSimulator: {
+		path: '/clutter-simulator',
+		title: 'Clutter Simulator',
+		description: 'See which radar echoes the surface explains, on Mars, the Moon and Earth.'
+	},
 	qrFi: {path: '/qr-fi', title: 'QR-FI', description: 'Turn your WiFi login into a QR code guests can scan.'},
 	passGen: {
 		path: '/pass-gen',

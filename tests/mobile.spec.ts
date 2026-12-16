@@ -2,7 +2,7 @@ import {expect, test} from '@playwright/test';
 
 test.skip(({isMobile}) => !isMobile, 'Only phones have touch screens');
 
-for (const path of ['/', '/pass-gen', '/qr-fi', '/zip-viz']) {
+for (const path of ['/', '/clutter-simulator', '/pass-gen', '/qr-fi', '/zip-viz']) {
 	test(`${path} suits a touch screen`, async ({page}) => {
 		await page.goto(path);
 		await expect(page.getByRole('heading', {level: 1})).toBeVisible();
@@ -21,7 +21,7 @@ for (const path of ['/', '/pass-gen', '/qr-fi', '/zip-viz']) {
 
 		// iOS zooms the whole page in when a focused field has text under 16px.
 		const smallFields = await page
-			.locator('input:not([type=range]), select')
+			.locator('input:not([type=range], [type=radio]), select')
 			.evaluateAll(fields =>
 				fields.filter(field => parseFloat(getComputedStyle(field).fontSize) < 16).map(field => field.id)
 			);
