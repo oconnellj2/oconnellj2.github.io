@@ -1,12 +1,12 @@
 import {lazy} from 'react';
-import {KeyRound, Map, QrCode, SatelliteDish} from 'lucide-react';
+import {KeyRound, Map, QrCode, Satellite} from 'lucide-react';
 
 import {projectPages} from '@/site-pages';
 
 export const projects = [
 	{
 		...projectPages.clutterSimulator,
-		icon: SatelliteDish,
+		icon: Satellite,
 		Page: lazy(() => import('@/pages/clutter-simulator'))
 	},
 	{...projectPages.qrFi, icon: QrCode, Page: lazy(() => import('@/pages/qr-fi'))},

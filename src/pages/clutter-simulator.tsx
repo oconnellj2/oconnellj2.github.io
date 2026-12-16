@@ -20,7 +20,7 @@ import {
 } from 'lucide-react';
 
 import {worlds, type World} from '@/clutter-worlds';
-import {GithubIcon, NasaLogotype} from '@/components/brand-icons';
+import {GithubIcon} from '@/components/brand-icons';
 import {CopyButton} from '@/components/copy-button';
 import {EchoDiagram, echoSteps} from '@/components/echo-diagram';
 import {EchoSymbol} from '@/components/echo-symbol';
@@ -171,29 +171,18 @@ const CommandLink = ({children, ...props}: ComponentProps<'a'>) => (
 	</ExternalLink>
 );
 
-const Heading = ({kicker, title, logo}: {kicker: string; title: string; logo?: ReactNode}) => (
+const Heading = ({kicker, title}: {kicker: string; title: string}) => (
 	<div className="space-y-4">
 		<Kicker text={kicker} />
 		<h2 className="pt-0 text-3xl text-balance sm:text-5xl">
-			<TypedText text={title} logo={logo} />
+			<TypedText text={title} />
 		</h2>
 	</div>
 );
 
-const Section = ({
-	kicker,
-	title,
-	logo,
-	children
-}: {
-	kicker: string;
-	title: string;
-	/** Ends the title. */
-	logo?: ReactNode;
-	children: ReactNode;
-}) => (
+const Section = ({kicker, title, children}: {kicker: string; title: string; children: ReactNode}) => (
 	<section className="space-y-6 py-14 sm:py-20">
-		<Heading kicker={kicker} title={title} logo={logo} />
+		<Heading kicker={kicker} title={title} />
 		{children}
 	</section>
 );
@@ -548,7 +537,7 @@ const ClutterSimulator = () => (
 			</CommandLink>
 		</Section>
 
-		<Section kicker="In the archive" title="Archived at " logo={<NasaLogotype />}>
+		<Section kicker="In the archive" title="Archived at NASA">
 			<p className="max-w-2xl text-lg text-pretty">
 				Surface clutter simulations of SHARAD observations are stored in NASA's Planetary Data System (PDS), at its{' '}
 				<ExternalLink href={geosciencesNode}>Geosciences Node</ExternalLink>. Each one comes with cluttergrams, a map of

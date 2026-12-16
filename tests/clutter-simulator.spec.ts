@@ -208,16 +208,6 @@ test('the symbols at the top lead to the worlds', async ({page}) => {
 	await expect(heading).toBeInViewport();
 });
 
-test('the typing cursor never covers the logo', async ({page}) => {
-	const heading = page.getByRole('heading', {name: 'Archived at NASA'});
-	const cursor = heading.locator('span[aria-hidden]');
-	await heading.scrollIntoViewIfNeeded();
-	await expect(cursor).toHaveCSS('animation-name', 'cursor');
-	const logo = (await heading.getByRole('img').boundingBox())!;
-	const {x} = (await cursor.boundingBox())!;
-	expect(x).toBeGreaterThanOrEqual(logo.x + logo.width - 1);
-});
-
 test('a click on the rail changes the figure gradually', async ({page}) => {
 	const rail = page.getByRole('navigation', {name: 'Mars, steps'});
 	await entranceEnds(page);

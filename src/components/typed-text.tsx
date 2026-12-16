@@ -1,27 +1,23 @@
-import {useEffect, useState, type ReactNode} from 'react';
+import {useEffect, useState} from 'react';
 
 import {useSeen} from '@/lib/use-seen';
 
 /** Types a text once it is on screen. All of it is there from the start, so nothing moves and it can always be read aloud. */
 export const TypedText = ({
 	text,
-	logo,
 	keystrokeMs = 45,
 	waitFor = 0
 }: {
 	text: string;
-	/** Follows the text, as one last keystroke. */
-	logo?: ReactNode;
 	keystrokeMs?: number;
 	/** How many keystrokes to wait, for text that is typed before this. */
 	waitFor?: number;
 }) => {
 	const {ref, isSeen} = useSeen<HTMLSpanElement>();
-	const length = text.length + (logo ? 1 : 0);
-	const [start] = useState(() => (isSeen ? length : -waitFor));
+	const [start] = useState(() => (isSeen ? text.length : -waitFor));
 	const [typed, setTyped] = useState(start);
-	const isTyping = isSeen && typed < length;
-	const wasTyped = isSeen && start < length;
+	const isTyping = isSeen && typed < text.length;
+	const wasTyped = isSeen && start < text.length;
 
 	useEffect(() => {
 		if (!isTyping) return;
@@ -43,7 +39,6 @@ export const TypedText = ({
 			{text.slice(0, Math.max(typed, 0))}
 			{isTyping && cursor}
 			<span className="opacity-0">{text.slice(Math.max(typed, 0))}</span>
-			{logo && <span className={isTyping ? 'opacity-0' : undefined}>{logo}</span>}
 			{!isTyping && cursor}
 		</span>
 	);
