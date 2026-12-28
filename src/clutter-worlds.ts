@@ -63,7 +63,7 @@ export const worlds: World[] = [
 		kilometers: 1020,
 		tick: 100,
 		label:
-			'Radar image of the north polar ice cap of Mars, a dome with dozens of layers below its surface. The simulation shows the outline of the dome and a few faint streaks. Combined, the outline and the streaks are orange and the layers are blue.',
+			'Radar image of the north polar ice cap of Mars, a dome with dozens of layers below its surface. The simulation shows the outline of the dome and a few faint streaks. Combined, the outline and the streaks turn orange and the layers stay gray.',
 		steps: [
 			{
 				short: 'Radargram',
@@ -82,7 +82,7 @@ export const worlds: World[] = [
 			{
 				short: 'Combined',
 				title: 'The two together',
-				body: 'Orange echoes are explained by the shape of the surface. Blue ones are not. Most of the inside of the cap stays blue.',
+				body: 'The radargram again, with every echo that the shape of the surface explains in orange. Most of the inside of the cap stays gray.',
 				layer: 'combined',
 				area: whole(0.45)
 			},
@@ -97,7 +97,7 @@ export const worlds: World[] = [
 			{
 				short: 'Ice',
 				title: 'Real layers of ice',
-				body: 'These blue bands are ice, layer on layer. Nothing on the surface explains them.',
+				body: 'These bands are ice, layer on layer. Nothing on the surface explains them.',
 				layer: 'combined',
 				area: {x: 0.5, y: 0.56, width: 0.45, height: 0.5},
 				target: {x: 0.5, y: 0.57, width: 0.24, height: 0.3, name: 'Layers of ice', verdict: 'unexplained'}
@@ -125,7 +125,7 @@ export const worlds: World[] = [
 		kilometers: 187,
 		tick: 20,
 		label:
-			'Radar image of Tycho crater on the Moon, with a dip in the middle and a large X of echoes below it. The simulation shows the walls and the floor of the crater, its central peak, and a second bowl below the floor. Combined, the crater and the second bowl are orange and the X is blue.',
+			'Radar image of Tycho crater on the Moon, with a dip in the middle and a large X of echoes below it. The simulation shows the walls and the floor of the crater, its central peak, and a second bowl below the floor. Combined, the crater and the second bowl turn orange and the X stays gray.',
 		steps: [
 			{
 				short: 'Radargram',
@@ -151,7 +151,7 @@ export const worlds: World[] = [
 			},
 			{
 				short: 'Tails',
-				title: 'Blue, but not buried',
+				title: 'Unexplained, but not buried',
 				body: 'The simulation does not show this X, but that does not make it a layer. The data is not focused along the track, so echoes have long tails.',
 				layer: 'combined',
 				area: {x: 0.52, y: 0.62, width: 0.7, height: 0.76},
@@ -180,7 +180,7 @@ export const worlds: World[] = [
 		kilometers: 35,
 		tick: 5,
 		label:
-			'Radar image of Barnard Glacier in Alaska, a flat valley floor between two groups of mountains drawn as overlapping arches. The simulation draws the same valley and arches. Combined, the outline of the mountains is orange, with more orange patches deep below the peaks on the right.',
+			'Radar image of Barnard Glacier in Alaska, a flat valley floor between two groups of mountains drawn as overlapping arches. The simulation draws the same valley and arches. Combined, the outline of the mountains turns orange, with more orange patches deep below the peaks on the right.',
 		steps: [
 			{
 				short: 'Radargram',
@@ -207,8 +207,8 @@ export const worlds: World[] = [
 			{
 				short: 'Glacier',
 				title: 'The glacier in the valley',
-				body: 'The orange line is the top of the ice. What lies below it is blue, and worth a closer look.',
-				note: 'Blue is not proof. Many of the blue arches in this image are in the simulation too, but too faint there to count as explained.',
+				body: 'The orange line is the top of the ice. The surface does not explain what lies below it, so that is worth a closer look.',
+				note: 'Gray is not proof. Many of the gray arches in this image are in the simulation too, but too faint there to count as explained.',
 				layer: 'combined',
 				area: {x: 0.37, y: 0.7, width: 0.5, height: 0.6},
 				target: {x: 0.375, y: 0.85, width: 0.11, height: 0.1, name: 'Top of the ice', verdict: 'explained'}

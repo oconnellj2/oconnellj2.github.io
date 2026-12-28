@@ -1,8 +1,8 @@
 """Make the radar images of the Clutter Simulator page.
 
 Every observation gets three layers that line up pixel for pixel: what the radar recorded, what the surface
-alone should return, and the two combined. The simulator decides what the surface explains, and the colors of
-the combined layer are those of its own overlay.
+alone should return, and the two combined. The simulator decides what the surface explains. The combined layer
+is the recording, in gray, with only those echoes in orange. The simulator's own overlay makes the others blue.
 
 Run it in the folder of https://github.com/oconnellj2/clutter-simulator, with the folder for the images:
 
@@ -97,10 +97,10 @@ def layers(scene):
     recorded = light(shrunk(measured[rows, columns], scene.height), 32, 99.8)
     expected = light(shrunk(simulated[rows, columns], scene.height), 40, 99.9) ** 1.4
     orange = [1.25, 0.95, 0.55] * recorded ** [0.6, 1.2, 2.4]
-    blue = [1.0, 1.08, 1.25] * recorded ** [1.24, 0.8, 0.58]
-    yield "recorded", recorded * [0.95, 0.97, 1.0]
+    gray = recorded * [0.95, 0.97, 1.0]
+    yield "recorded", gray
     yield "simulated", [1.25, 0.95, 0.55] * expected ** [0.75, 1.5, 3.0]
-    yield "combined", rating * orange + (1 - rating) * blue
+    yield "combined", rating * orange + (1 - rating) * gray
 
 
 def main(folder):

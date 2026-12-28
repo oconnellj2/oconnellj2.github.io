@@ -11,18 +11,18 @@ const compareFigure = (page: Page) => page.getByRole('slider', {name: 'Layers'})
 /** Names the layer that a part of a figure shows, by its colors. Recordings are gray, and simulations only have orange. */
 const layerOf = ({data, width, height}: PNG, from: number, to: number) => {
 	let orange = 0;
-	let blue = 0;
+	let gray = 0;
 	let pixels = 0;
 	for (let index = 0; index < width * height; index++) {
 		const column = (index % width) / width;
 		if (column < from || column >= to) continue;
-		const warmth = data[index * 4] - data[index * 4 + 2];
-		if (warmth > 40) orange++;
-		if (warmth < -40) blue++;
+		const [red, , blue] = data.subarray(index * 4);
+		if (red - blue > 40) orange++;
+		else if (red > 60) gray++;
 		pixels++;
 	}
-	if (blue / pixels > 0.1) return 'combined';
-	return orange / pixels > 0.05 ? 'simulated' : 'recorded';
+	if (orange / pixels < 0.004) return 'recorded';
+	return gray / pixels > 0.1 ? 'combined' : 'simulated';
 };
 const layerShown = async (figure: Locator) => layerOf(PNG.sync.read(await figure.screenshot()), 0, 1);
 
@@ -101,7 +101,13 @@ for (const [reducedMotion, behavior] of [
 			sides.add(`${layerOf(image, 0, 0.25)} | ${layerOf(image, 0.75, 1)}`);
 		}
 		const whole = ['recorded | recorded', 'simulated | simulated'];
-		expect([...sides]).toEqual(reducedMotion === 'reduce' ? whole : [whole[0], 'simulated | recorded', whole[1]]);
+		if (reducedMotion === 'reduce') {
+			expect([...sides]).toEqual(whole);
+			return;
+		}
+		// A side that the edge is crossing has gray and orange, just like the combined layer.
+		const settled = [...sides].filter(side => !side.includes('combined'));
+		expect(settled).toEqual([whole[0], 'simulated | recorded', whole[1]]);
 	});
 }
 
