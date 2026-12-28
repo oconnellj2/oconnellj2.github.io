@@ -8,6 +8,14 @@ const maxZoom = 40;
 const placeZoom = 12;
 const mouseReach = 12;
 const fingerReach = 24;
+const keyStep = 60;
+
+const arrowSteps: Record<string, [number, number]> = {
+	ArrowLeft: [keyStep, 0],
+	ArrowRight: [-keyStep, 0],
+	ArrowUp: [0, keyStep],
+	ArrowDown: [0, -keyStep]
+};
 
 const borders = new Path2D(stateBorders);
 
@@ -152,9 +160,20 @@ export const createZipMap = (
 		if (distance(nearest) <= (event.pointerType === 'touch' ? fingerReach : mouseReach)) onPick(nearest.zipcode);
 	};
 
+	const moveWithArrows = (event: KeyboardEvent) => {
+		const step = arrowSteps[event.key];
+		// The whole country is in view at first, so the arrow keys keep scrolling the page.
+		if (!step || targetZoom === 1 || event.ctrlKey || event.metaKey || event.altKey) return;
+		event.preventDefault();
+		const {k} = zoomTransform(canvas);
+		// Moving now would stop a running zoom halfway.
+		if (k !== targetZoom) return;
+		selection.call(behavior.translateBy, step[0] / k, step[1] / k);
+	};
+
 	// Registered first, because the zoom behavior stops other mousedown listeners.
 	selection.on('mousedown.cursor', clearTextCursor);
-	selection.call(behavior).on('dblclick.zoom', null).on('click', pickNearest);
+	selection.call(behavior).on('dblclick.zoom', null).on('click', pickNearest).on('keydown', moveWithArrows);
 	resize();
 	const resizeObserver = new ResizeObserver(resize);
 	resizeObserver.observe(canvas);
@@ -191,7 +210,7 @@ export const createZipMap = (
 			cancelAnimationFrame(pendingFrame);
 			resizeObserver.disconnect();
 			themeObserver.disconnect();
-			selection.interrupt().on('.zoom', null).on('.cursor', null).on('click', null);
+			selection.interrupt().on('.zoom', null).on('.cursor', null).on('click', null).on('keydown', null);
 		}
 	};
 };

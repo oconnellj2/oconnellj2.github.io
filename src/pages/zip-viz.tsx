@@ -1,20 +1,15 @@
-import {useMemo, useState} from 'react';
+import {lazy, Suspense, useState} from 'react';
 
 import {ExternalLink} from '@/components/external-link';
 import {Input} from '@/components/ui/input';
 import {Label} from '@/components/ui/label';
-import {ZipMap} from '@/components/zip-map';
-import {zipPoints, type ZipPoint} from '@/lib/zipcodes';
 
-const summarize = (matches: ZipPoint[]) => {
-	if (matches.length === 0) return 'No zip codes match';
-	if (matches.length === 1) return matches[0].location;
-	return `${matches.length.toLocaleString('en-US')} zip codes match`;
-};
+// The zip codes and the map are large, so the rest of the page does not wait for them.
+const ZipMap = lazy(() => import('@/components/zip-map'));
+const ZipSummary = lazy(() => import('@/components/zip-summary'));
 
 const ZipViz = () => {
 	const [search, setSearch] = useState('');
-	const matches = useMemo(() => (search ? zipPoints.filter(({zipcode}) => zipcode.startsWith(search)) : []), [search]);
 
 	return (
 		<>
@@ -38,10 +33,18 @@ const ZipViz = () => {
 					onChange={event => setSearch(event.target.value.replace(/[^0-9]/g, '').slice(0, 5))}
 				/>
 				<output aria-label="Search result" className="block min-h-7">
-					{search && summarize(matches)}
+					<Suspense fallback={search && 'Loading zip codes…'}>{search && <ZipSummary search={search} />}</Suspense>
 				</output>
 			</div>
-			<ZipMap matches={matches} onPick={setSearch} />
+			<Suspense
+				fallback={
+					<div className="flex aspect-975/610 items-center justify-center rounded-xl border bg-background text-sm text-muted-foreground">
+						Loading the map…
+					</div>
+				}
+			>
+				<ZipMap search={search} onPick={setSearch} />
+			</Suspense>
 		</>
 	);
 };

@@ -18,11 +18,34 @@ export const stateBorders = geoPath()(mesh(topology, topology.objects.states)) ?
 
 export type ZipPoint = {zipcode: string; location: string; x: number; y: number};
 
-export const zipPoints = (JSON.parse(zipcodes) as [string, string | null, number, number][]).flatMap(
-	([zipcode, place, latitude, longitude]): ZipPoint[] => {
-		const position = project([longitude, latitude]);
-		if (!position) return [];
-		const location = place ? `${place} ${zipcode}` : `${zipcode} (no place name on record)`;
-		return [{zipcode, location, x: position[0], y: position[1]}];
-	}
-);
+/** One list per field, in order of zip code. The numbers are steps from the row before, which compress better. */
+type ZipColumns = {
+	places: (string | null)[];
+	/** The index in `places` of each row. */
+	place: number[];
+	zipcode: number[];
+	/** In ten-thousandths of a degree, like the longitude. */
+	latitude: number[];
+	longitude: number[];
+};
+
+const runningTotals = (steps: number[]) => {
+	let total = 0;
+	return steps.map(step => (total += step));
+};
+
+const columns = JSON.parse(zipcodes) as ZipColumns;
+const latitudes = runningTotals(columns.latitude);
+const longitudes = runningTotals(columns.longitude);
+
+export const zipPoints = runningTotals(columns.zipcode).flatMap((number, row): ZipPoint[] => {
+	const position = project([longitudes[row] / 10_000, latitudes[row] / 10_000]);
+	if (!position) return [];
+	const zipcode = String(number).padStart(5, '0');
+	const place = columns.places[columns.place[row]];
+	const location = place ? `${place} ${zipcode}` : `${zipcode} (no place name on record)`;
+	return [{zipcode, location, x: position[0], y: position[1]}];
+});
+
+export const zipPointsStartingWith = (search: string) =>
+	search ? zipPoints.filter(({zipcode}) => zipcode.startsWith(search)) : [];

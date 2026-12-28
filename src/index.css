@@ -164,8 +164,7 @@
 			var(--corner);
 }
 
-/* A range input drawn as a ruler with three stops. The handle is 44px wide, so the line ends 22px from the edges. */
-/* A line with three marks. Its own knob is clear, because the one to see is drawn on top and glides. */
+/* A range input drawn as a line with three marks. Its own 44px knob is clear, because the one to see is drawn on top and glides. */
 @utility layer-slider {
 	--mark: linear-gradient(var(--foreground) 0 0);
 	display: block;

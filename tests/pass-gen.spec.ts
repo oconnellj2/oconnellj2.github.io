@@ -83,3 +83,21 @@ test('each character type has its own color', async ({page}) => {
 	expect(byType.map(({size}) => size)).toEqual([1, 1, 1, 1]);
 	expect(new Set(byType.flatMap(found => [...found])).size).toBe(4);
 });
+
+test('a screen reader hears about a new password and a change of strength', async ({page}) => {
+	const status = page.getByRole('status');
+	await expect(status.filter({hasText: 'Strength: strong'})).toHaveCount(1);
+	const message = status.filter({hasText: 'New password ready'});
+	await expect(message).toHaveCount(0);
+	const button = page.getByRole('button', {name: 'New password'});
+	await button.click();
+	const first = await message.locator('span').elementHandle();
+	await button.click();
+	// The same words are only read again if they are a new element.
+	await expect.poll(() => first!.evaluate(element => element.isConnected)).toBe(false);
+	await expect(message).toHaveCount(1);
+
+	await page.getByRole('slider').press('Home');
+	await expect(status.filter({hasText: 'Strength: weak'})).toHaveCount(1);
+	await expect(page.getByRole('slider')).toHaveAttribute('aria-valuetext', '8 characters');
+});
