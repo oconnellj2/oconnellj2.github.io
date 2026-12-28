@@ -182,9 +182,13 @@ test('commands switch the theme back and forth without closing the search', asyn
 	await page.keyboard.press('Enter');
 	await expect.poll(background).toBe('rgb(0, 0, 0)');
 	await expect(page.getByRole('dialog').getByRole('status')).toHaveText('Dark mode is on');
-	await page.getByRole('combobox').fill('/light');
-	await page.keyboard.press('Enter');
+	const dark = page.getByRole('group', {name: 'Commands'}).getByRole('option', {name: '/dark'});
+	await expect(dark).toHaveText(/On$/);
+	await dark.click();
+	await expect(dark).toHaveText(/Off$/);
 	await expect.poll(background).toBe('rgb(255, 255, 255)');
+	await page.getByRole('combobox').fill('/light');
+	await expect(page.getByRole('option')).toHaveText([/^\/light.*On$/]);
 
 	await page.getByRole('combobox').fill('nothing like this');
 	await expect(page.getByRole('dialog').getByRole('status')).toContainText('Nothing here matches');

@@ -1,4 +1,5 @@
 import {useCallback, useEffect, useId, useRef, useState, type KeyboardEvent} from 'react';
+import {cn} from 'cn';
 import {Code, Hash, Home, Mail, Moon, Search, Sun, X, type LucideIcon} from 'lucide-react';
 import {useNavigate} from 'react-router';
 
@@ -9,17 +10,20 @@ import {setTheme, useIsDark} from '@/lib/use-theme';
 import {projects} from '@/projects';
 import {githubUrl, linkedinUrl, projectPages, sourceUrl} from '@/site-pages';
 
+const groups = ['Pages', 'Commands', 'Sections'] as const;
+
 type Choice = {
+	group: (typeof groups)[number];
 	name: string;
 	hint: string;
 	icon: LucideIcon | typeof GithubIcon;
 	run: () => void;
 	/** Other words that find it. */
 	aliases?: string;
-	/** Only shows for someone who types a part of its name, because there are many. */
-	isSection?: boolean;
-	/** Said once it has run. The dialog then stays open. */
-	result?: string;
+	/** Only shows for someone who types a part of its name. */
+	isRare?: boolean;
+	/** The state of a switch. The dialog stays open to show it. */
+	isOn?: boolean;
 };
 
 const openTab = (url: string) => window.open(url, '_blank', 'noopener');
@@ -29,43 +33,49 @@ const useChoices = (typed: string): Choice[] => {
 	const isDark = useIsDark();
 	const words = typed.trim().toLowerCase();
 
-	const theme = (mode: 'dark' | 'light', icon: LucideIcon): Choice => {
-		const isOn = (mode === 'dark') === isDark;
-		return {
-			name: `/${mode}`,
-			hint: isOn ? `Already in ${mode} mode` : `Switch to ${mode} mode`,
-			icon,
-			run: () => setTheme(mode),
-			aliases: `/${mode}-mode${isOn ? '' : ' /toggle /theme'}`,
-			result: `${mode === 'dark' ? 'Dark' : 'Light'} mode is on`
-		};
-	};
-	const themes = [theme('light', Sun), theme('dark', Moon)];
-	if (!isDark) themes.reverse();
-
-	const choices = [
-		{name: 'Home', hint: 'Read it before you send it', icon: Home, run: () => void navigate('/')},
-		...projects.map(({path, title, description, icon}) => ({
+	const choices: Choice[] = [
+		{group: 'Pages', name: 'Home', hint: 'Read it before you send it', icon: Home, run: () => void navigate('/')},
+		...projects.map(({path, title, description, icon}): Choice => ({
+			group: 'Pages',
 			name: title,
 			hint: description,
 			icon,
 			run: () => void navigate(path)
 		})),
-		// The mode that is already on only shows for someone who types its name.
-		...(words ? themes : [themes[0]]),
 		{
+			group: 'Commands',
+			name: '/dark',
+			hint: 'Dark mode',
+			icon: Moon,
+			run: () => setTheme(isDark ? 'light' : 'dark'),
+			aliases: '/toggle /theme',
+			isOn: isDark
+		},
+		{
+			group: 'Commands',
+			name: '/light',
+			hint: 'Light mode',
+			icon: Sun,
+			run: () => setTheme(isDark ? 'light' : 'dark'),
+			isRare: true,
+			isOn: !isDark
+		},
+		{
+			group: 'Commands',
 			name: '/linkedin',
 			hint: 'James on LinkedIn',
 			icon: LinkedinIcon,
 			run: () => openTab(linkedinUrl)
 		},
 		{
+			group: 'Commands',
 			name: '/github',
 			hint: 'James on GitHub',
 			icon: GithubIcon,
 			run: () => openTab(githubUrl)
 		},
 		{
+			group: 'Commands',
 			name: '/email',
 			hint: 'Write to James',
 			icon: Mail,
@@ -73,23 +83,25 @@ const useChoices = (typed: string): Choice[] => {
 			aliases: '/contact'
 		},
 		{
+			group: 'Commands',
 			name: '/source',
 			hint: 'The code of this site',
 			icon: Code,
 			run: () => openTab(sourceUrl),
 			aliases: '/code'
 		},
-		...Object.entries(clutterSections).map(([id, title]) => ({
+		...Object.entries(clutterSections).map(([id, title]): Choice => ({
+			group: 'Sections',
 			name: title,
 			hint: projectPages.clutterSimulator.title,
 			icon: Hash,
 			run: () => void navigate(`${projectPages.clutterSimulator.path}#${id}`),
 			aliases: id,
-			isSection: true
+			isRare: true
 		}))
 	];
-	return choices.filter(({name, hint, aliases = '', isSection}: Choice) =>
-		isSection
+	return choices.filter(({name, hint, aliases = '', isRare}) =>
+		isRare
 			? words && `${name} ${aliases}`.toLowerCase().includes(words)
 			: `${name} ${hint} ${aliases}`.toLowerCase().includes(words)
 	);
@@ -107,10 +119,10 @@ const SearchBox = ({canType, onClose}: {canType: boolean; onClose: () => void}) 
 		if (canType) inputRef.current!.focus();
 	}, [canType]);
 
-	const run = ({run: act, result}: Choice) => {
-		if (!result) onClose();
+	const run = ({run: act, hint, isOn}: Choice) => {
+		if (isOn === undefined) onClose();
+		else setMessage(`${hint} is ${isOn ? 'off' : 'on'}`);
 		act();
-		setMessage(result ?? '');
 	};
 	const onKeyDown = (event: KeyboardEvent) => {
 		const move = {ArrowDown: 1, ArrowUp: -1}[event.key];
@@ -156,25 +168,56 @@ const SearchBox = ({canType, onClose}: {canType: boolean; onClose: () => void}) 
 			</div>
 			<div className="overflow-y-auto overscroll-contain p-2">
 				<div id={`${id}-list`} role="listbox" aria-label="Projects and commands">
-					{choices.map((choice, index) => (
-						<button
-							key={choice.name}
-							id={`${id}-${index}`}
-							type="button"
-							role="option"
-							tabIndex={-1}
-							aria-selected={index === active}
-							onPointerMove={() => setActive(index)}
-							onClick={() => run(choice)}
-							className="flex min-h-10 w-full cursor-pointer items-center gap-3 rounded-lg px-2 text-left text-sm aria-selected:bg-foreground/10 pointer-coarse:min-h-11"
-						>
-							<choice.icon aria-hidden="true" className="size-4 shrink-0" />
-							<span className="font-medium whitespace-nowrap">{choice.name}</span>
-							<span className="truncate text-xs text-muted-foreground">{choice.hint}</span>
-						</button>
-					))}
+					{groups
+						.filter(group => choices.some(choice => choice.group === group))
+						.map(group => (
+							<div key={group} role="group" aria-labelledby={`${id}-${group}`}>
+								<p id={`${id}-${group}`} className="px-2 pt-2 pb-1 text-xs text-muted-foreground">
+									{group}
+								</p>
+								{choices.map(
+									(choice, index) =>
+										choice.group === group && (
+											<button
+												key={choice.name}
+												id={`${id}-${index}`}
+												type="button"
+												role="option"
+												tabIndex={-1}
+												aria-selected={index === active}
+												onPointerMove={() => setActive(index)}
+												onClick={() => run(choice)}
+												className="flex min-h-10 w-full cursor-pointer scroll-mt-8 items-center gap-3 rounded-lg px-2 py-2 text-left text-sm aria-selected:bg-foreground/10 pointer-coarse:min-h-11"
+											>
+												<choice.icon aria-hidden="true" className="size-4 shrink-0" />
+												<span
+													className={cn(
+														'flex-1',
+														group === 'Commands' && 'flex flex-wrap items-baseline justify-between gap-x-3'
+													)}
+												>
+													<span className={cn('font-medium', group === 'Commands' && 'font-mono')}>{choice.name}</span>{' '}
+													<span className={cn('text-xs text-muted-foreground', group !== 'Commands' && 'block')}>
+														{choice.hint}
+													</span>
+												</span>
+												{choice.isOn !== undefined && (
+													<span
+														className={cn(
+															'w-9 rounded-full border border-foreground/40 text-center text-xs',
+															choice.isOn && 'bg-foreground text-background'
+														)}
+													>
+														{choice.isOn ? 'On' : 'Off'}
+													</span>
+												)}
+											</button>
+										)
+								)}
+							</div>
+						))}
 				</div>
-				<output className="block px-2 text-sm text-muted-foreground empty:hidden">
+				<output className={cn('block px-2 text-sm text-muted-foreground', choices.length > 0 && 'sr-only')}>
 					{choices.length > 0 ? message : `Nothing here matches “${typed}”.`}
 				</output>
 			</div>
@@ -234,7 +277,7 @@ export const SearchDialog = () => {
 				aria-label="Search"
 				// The event comes late, when the dialog may be open again.
 				onClose={({currentTarget}) => !currentTarget.open && setOpened(null)}
-				className="mx-auto mt-[12dvh] max-h-[min(28rem,76dvh)] w-md max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-xl border border-foreground/15 bg-popover/75 text-popover-foreground shadow-2xl backdrop-blur-xl backdrop-saturate-150 outline-none backdrop:bg-background/35 backdrop:backdrop-blur-sm open:flex open:animate-in open:duration-150 open:fade-in open:slide-in-from-top-2 pointer-coarse:mt-4 pointer-coarse:max-h-[calc(100dvh-2rem)] [@media(prefers-reduced-transparency:reduce)]:bg-popover"
+				className="mx-auto mt-[12dvh] max-h-[min(40rem,76dvh)] w-md max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-xl border border-foreground/15 bg-popover/75 text-popover-foreground shadow-2xl backdrop-blur-xl backdrop-saturate-150 outline-none backdrop:bg-background/35 backdrop:backdrop-blur-sm open:flex open:animate-in open:duration-150 open:fade-in open:slide-in-from-top-2 pointer-coarse:mt-4 pointer-coarse:max-h-[calc(100dvh-2rem)] [@media(prefers-reduced-transparency:reduce)]:bg-popover"
 			>
 				{opened && <SearchBox canType={opened.canType} onClose={() => dialogRef.current!.close()} />}
 			</dialog>

@@ -4,6 +4,7 @@
 
 - The header stays at the top while the page scrolls, over a soft blur. The radar figures stop below it, and it scrolls away on phones held sideways.
 - The header is one row on phones too, with only the greeting and the search. LinkedIn, GitHub and the theme are in the search and the footer.
+- The search groups pages and commands, shows whole descriptions, and says next to `/dark` whether it is on.
 - The search finds the sections of the Clutter Simulator page, such as "How it works".
 - The Clutter Simulator page spells out SHARAD, MRO, LRS and ARES.
 - Zip Viz starts with what it does. The sources of its data are below the map.
