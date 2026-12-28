@@ -65,7 +65,7 @@ jobs:
         include:
           - {project: chrome, browser: chromium}
           - {project: firefox, browser: firefox}
-          - {project: iphone, browser: webkit}
+          - {project: iphone, browser: webkit --with-deps}
           - {project: pixel, browser: chromium}
     name: test (${{ matrix.project }})
     steps:
@@ -81,7 +81,8 @@ jobs:
           check-latest: true
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps --only-shell ${{ matrix.browser }}
+      # GitHub's machines have what Chromium and Firefox need, and the Ubuntu mirror can take minutes.
+      - run: npx playwright install --only-shell ${{ matrix.browser }}
       - run: npm test -- --project=${{ matrix.project }}
 
   # Runs apart from the tests so that package code never runs with permission to push.
@@ -146,5 +147,5 @@ jobs:
           check-latest: true
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps --only-shell chromium
+      - run: npx playwright install --only-shell chromium
       - run: npm test -- --project=chrome tests/site.spec.ts
