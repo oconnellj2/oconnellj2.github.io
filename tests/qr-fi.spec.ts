@@ -36,6 +36,13 @@ for (const colorScheme of ['light', 'dark'] as const) {
 	});
 }
 
+test('the code scans in the high contrast mode of Windows', async ({page}) => {
+	await page.emulateMedia({forcedColors: 'active', colorScheme: 'dark'});
+	await page.getByLabel(/security/i).selectOption('nopass');
+	await page.getByLabel(/network name/i).fill('cafe');
+	await expect.poll(() => scan(page)).toBe('WIFI:T:nopass;S:cafe;;');
+});
+
 test('special characters are escaped', async ({page}) => {
 	await page.getByLabel(/network name/i).fill('"foo;bar\\baz"');
 	await page.locator('input[type=password]').fill('a:b,c;d');

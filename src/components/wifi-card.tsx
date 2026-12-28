@@ -33,7 +33,7 @@ type CardProps = {qrText: string | null; ssid: string; password: string | null};
 
 /** Black on white in both themes, because it is paper. Every size follows the width of the card. */
 const Card = ({qrText, ssid, password}: CardProps) => (
-	<div className="@container">
+	<div className="@container forced-color-adjust-none">
 		<div className="flex aspect-85/54 items-center gap-[4cqw] rounded-[3cqw] border border-neutral-400 bg-white p-[5cqw] leading-tight text-black">
 			<div className="min-w-0 flex-1 space-y-[3cqw]">
 				<p className="font-mono text-[4cqw] font-semibold">

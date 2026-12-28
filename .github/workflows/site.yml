@@ -85,7 +85,8 @@ jobs:
           node-version-file: .nvmrc
           check-latest: true
           cache: npm
-      - run: npm ci
+      # The only script of this site sets up the hook for commits, which fails in a container.
+      - run: npm ci --ignore-scripts
       - run: npx playwright install --only-shell ${{ matrix.browser }}
       - run: npm test -- --project=${{ matrix.project }}
 
