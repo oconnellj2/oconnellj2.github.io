@@ -25,6 +25,7 @@ jobs:
     timeout-minutes: 10
     outputs:
       updated: ${{ steps.update.outputs.updated }}
+      playwright: ${{ steps.playwright.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -40,6 +41,8 @@ jobs:
         run: |
           npm update
           if ! git diff --quiet package-lock.json; then echo "updated=true" >> "$GITHUB_OUTPUT"; fi
+      - id: playwright
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
       - run: npm audit signatures
       - run: npm run lint
       - run: npm run build
@@ -57,7 +60,9 @@ jobs:
 
   test:
     needs: build
-    runs-on: ${{ matrix.machine || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
+    # WebKit needs system packages that GitHub's machines lack. The image of Playwright has them.
+    container: ${{ matrix.browser == 'webkit' && format('mcr.microsoft.com/playwright:v{0}-noble', needs.build.outputs.playwright) || '' }}
     timeout-minutes: 15
     strategy:
       fail-fast: false
@@ -65,7 +70,7 @@ jobs:
         include:
           - {project: chrome, browser: chromium}
           - {project: firefox, browser: firefox}
-          - {project: iphone, browser: webkit, machine: macos-latest}
+          - {project: iphone, browser: webkit}
           - {project: pixel, browser: chromium}
     name: test (${{ matrix.project }})
     steps:
@@ -81,7 +86,6 @@ jobs:
           check-latest: true
           cache: npm
       - run: npm ci
-      # On Ubuntu, WebKit needs system packages from a mirror that can take many minutes. On macOS it needs none.
       - run: npx playwright install --only-shell ${{ matrix.browser }}
       - run: npm test -- --project=${{ matrix.project }}
 
