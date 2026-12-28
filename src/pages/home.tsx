@@ -1,6 +1,7 @@
 import {Check, X} from 'lucide-react';
 import {Link} from 'react-router';
 
+import {PageTitle} from '@/components/page-title';
 import {Card, CardContent, CardDescription, CardHeader, CardTitle} from '@/components/ui/card';
 import {projects} from '@/projects';
 
@@ -48,7 +49,7 @@ const principles = [
 
 const Home = () => (
 	<>
-		<h1 className="text-4xl text-balance sm:text-6xl">Read It Before You Send It</h1>
+		<PageTitle>Read It Before You Send It</PageTitle>
 		<p className="max-w-2xl text-lg text-muted-foreground">
 			AI can write a page in seconds. Your reader still needs minutes to get through it. Use any tool you like, then do
 			the reading and the cutting yourself, and send what is left.

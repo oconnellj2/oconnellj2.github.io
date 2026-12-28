@@ -32,6 +32,27 @@ for (const path of ['/', '/clutter-simulator', '/pass-gen', '/qr-fi', '/zip-viz'
 	});
 }
 
+test('the search suits a touch screen', async ({page}) => {
+	await page.goto('/');
+	await page.getByRole('button', {name: /projects/i}).tap();
+	const options = page.getByRole('option');
+	await expect(options.first()).toBeVisible();
+	// The keyboard of the phone would cover the list.
+	await expect(page.getByRole('combobox')).not.toBeFocused();
+	for (const control of [...(await options.all()), page.getByRole('button', {name: 'Close'})])
+		expect(Math.round((await control.boundingBox())!.height)).toBeGreaterThanOrEqual(44);
+	expect(
+		await page.getByRole('combobox').evaluate(field => parseFloat(getComputedStyle(field).fontSize))
+	).toBeGreaterThanOrEqual(16);
+
+	// On its side, the list scrolls inside of the dialog.
+	await page.setViewportSize({width: 740, height: 360});
+	const bottom = () => page.getByRole('dialog').evaluate(dialog => dialog.getBoundingClientRect().bottom);
+	await expect.poll(bottom).toBeLessThanOrEqual(360);
+	await page.getByRole('option', {name: /zip viz/i}).tap();
+	await expect(page.getByRole('heading', {name: 'Zip Viz', exact: true})).toBeVisible();
+});
+
 test('tapping a dot on the map looks up its zip code', async ({page}) => {
 	await page.goto('/zip-viz');
 	const map = page.getByRole('application', {name: /map of the united states/i});

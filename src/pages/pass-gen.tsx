@@ -5,6 +5,7 @@ import {RefreshCw} from 'lucide-react';
 import {CopyButton} from '@/components/copy-button';
 import {ExternalLink} from '@/components/external-link';
 import {IconButton} from '@/components/icon-button';
+import {PageTitle} from '@/components/page-title';
 import {Card, CardContent} from '@/components/ui/card';
 import {Checkbox} from '@/components/ui/checkbox';
 import {Label} from '@/components/ui/label';
@@ -53,7 +54,7 @@ const PassGen = () => {
 
 	return (
 		<>
-			<h1>Password Generator</h1>
+			<PageTitle>Password Generator</PageTitle>
 			<p>Made in your browser with a cryptographically secure random number generator. Never sent anywhere.</p>
 			<Card className="my-8">
 				<CardContent className="space-y-6">

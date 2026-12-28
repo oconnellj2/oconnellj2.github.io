@@ -1,5 +1,3 @@
-import {readFile} from 'node:fs/promises';
-
 import {expect, test, type Page} from '@playwright/test';
 import jsQR from 'jsqr';
 import {PNG} from 'pngjs';
@@ -7,22 +5,22 @@ import {PNG} from 'pngjs';
 // The test scanner cannot read sharp dots on high-resolution screens. Phone cameras can.
 test.use({deviceScaleFactor: 1});
 
-const code = (page: Page) => page.getByRole('main').locator('canvas, svg[role=img]');
+const card = (page: Page) => page.getByRole('main').getByRole('img');
 
 const decode = (image: Buffer) => {
 	const {data, width, height} = PNG.sync.read(image);
 	return jsQR(new Uint8ClampedArray(data), width, height)?.data;
 };
 
-const scan = async (page: Page) => decode(await code(page).screenshot());
+const scan = async (page: Page) => decode(await card(page).screenshot());
 
 test.beforeEach(async ({page}) => {
 	await page.goto('/qr-fi');
 });
 
-test('there is no code until a network is entered', async ({page}) => {
-	await expect(page.getByLabel(/network name/i)).toBeVisible();
-	await expect(code(page)).toHaveCount(0);
+test('the card is empty until a network is entered', async ({page}) => {
+	await expect(card(page)).toHaveAccessibleName(/empty card/i);
+	await expect(page.getByRole('button', {name: 'Print/Save'})).toBeDisabled();
 });
 
 for (const colorScheme of ['light', 'dark'] as const) {
@@ -37,6 +35,13 @@ for (const colorScheme of ['light', 'dark'] as const) {
 		await expect.poll(() => scan(page)).toMatch(/^WIFI:(?=.*S:cafe;)(?=.*T:WPA;)(?=.*P:hunter22;).*;;$/);
 	});
 }
+
+test('the code scans in the high contrast mode of Windows', async ({page}) => {
+	await page.emulateMedia({forcedColors: 'active', colorScheme: 'dark'});
+	await page.getByLabel(/security/i).selectOption('nopass');
+	await page.getByLabel(/network name/i).fill('cafe');
+	await expect.poll(() => scan(page)).toBe('WIFI:T:nopass;S:cafe;;');
+});
 
 test('special characters are escaped', async ({page}) => {
 	await page.getByLabel(/network name/i).fill('"foo;bar\\baz"');
@@ -68,26 +73,39 @@ test('a hidden network is marked as hidden', async ({page}) => {
 	await expect.poll(() => scan(page)).toBe('WIFI:T:nopass;S:cafe;H:true;;');
 });
 
-test('the code changes color with the theme', async ({page}) => {
-	await page.emulateMedia({colorScheme: 'light'});
-	await page.reload();
-	await page.getByLabel(/security/i).selectOption('nopass');
+test('the card is paper in both themes, and hides the password with the field', async ({page}) => {
+	await page.emulateMedia({colorScheme: 'dark'});
 	await page.getByLabel(/network name/i).fill('cafe');
-	const colors = () =>
-		code(page).evaluate(svg => [getComputedStyle(svg).backgroundColor, getComputedStyle(svg.firstElementChild!).fill]);
-	const [black, white] = ['rgb(0, 0, 0)', 'rgb(255, 255, 255)'];
-	await expect.poll(colors).toEqual([white, black]);
-	await page.getByRole('button', {name: /dark mode/i}).click();
-	await expect.poll(colors).toEqual([black, white]);
+	await page.getByLabel('Network Password', {exact: true}).fill('hunter22');
+	await expect(card(page)).toHaveAccessibleName(/join cafe/);
+	await expect(card(page)).not.toContainText('hunter22');
+	await page.getByRole('button', {name: /show password/i}).click();
+	await expect(card(page)).toContainText('hunter22');
+	const {data, width, height} = PNG.sync.read(await card(page).screenshot());
+	const nearTheTop = 4 * (width * Math.round(height * 0.08) + Math.round(width / 2));
+	expect([...data.subarray(nearTheTop, nearTheTop + 3)]).toEqual([255, 255, 255]);
 });
 
-test('the downloaded code is black on white and scans', async ({page}) => {
+test('only the folded stand is printed, and both of its codes scan', async ({page}) => {
 	await page.emulateMedia({colorScheme: 'dark'});
-	await page.getByLabel(/security/i).selectOption('nopass');
 	await page.getByLabel(/network name/i).fill('cafe');
-	const downloading = page.waitForEvent('download');
-	await page.getByRole('button', {name: /download/i}).click();
-	const image = await readFile(await (await downloading).path());
-	expect([...PNG.sync.read(image).data.subarray(0, 3)]).toEqual([255, 255, 255]);
-	expect(decode(image)).toBe('WIFI:T:nopass;S:cafe;;');
+	await page.getByLabel('Network Password', {exact: true}).fill('hunter22');
+	await page.evaluate(() => {
+		window.print = () => document.body.setAttribute('data-printed', '');
+	});
+	await page.getByRole('button', {name: 'Print/Save'}).click();
+	await expect(page.locator('body')).toHaveAttribute('data-printed');
+
+	await page.emulateMedia({media: 'print'});
+	// About the width of a sheet of paper.
+	await page.setViewportSize({width: 800, height: 1000});
+	await expect(page.getByRole('main')).toBeHidden();
+	const codes = page.locator('.print-sheet svg');
+	await expect(codes).toHaveCount(2);
+	for (const code of await codes.all()) expect(decode(await code.screenshot())).toBe('WIFI:T:WPA;S:cafe;P:hunter22;;');
+	await expect(page.locator('.print-sheet').getByText('hunter22')).toHaveCount(2);
+
+	await page.emulateMedia({media: 'screen'});
+	await page.getByRole('checkbox', {name: /show the password/i}).click();
+	await expect(page.locator('.print-sheet').getByText('hunter22')).toHaveCount(0);
 });

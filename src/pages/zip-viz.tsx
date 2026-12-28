@@ -1,6 +1,7 @@
 import {lazy, Suspense, useState} from 'react';
 
 import {ExternalLink} from '@/components/external-link';
+import {PageTitle} from '@/components/page-title';
 import {Input} from '@/components/ui/input';
 import {Label} from '@/components/ui/label';
 
@@ -13,7 +14,7 @@ const ZipViz = () => {
 
 	return (
 		<>
-			<h1>Zip Viz</h1>
+			<PageTitle>Zip Viz</PageTitle>
 			<p>
 				Data sourced from{' '}
 				<ExternalLink href="https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html">

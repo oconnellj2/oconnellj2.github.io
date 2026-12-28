@@ -1,16 +1,17 @@
 import {useState} from 'react';
-import {Eye, EyeOff, QrCode} from 'lucide-react';
+import {Eye, EyeOff} from 'lucide-react';
 
 import {CopyButton} from '@/components/copy-button';
 import {ExternalLink} from '@/components/external-link';
 import {IconButton} from '@/components/icon-button';
+import {PageTitle} from '@/components/page-title';
 import {Checkbox} from '@/components/ui/checkbox';
 import {Input} from '@/components/ui/input';
 import {Label} from '@/components/ui/label';
 import {NativeSelect, NativeSelectOption} from '@/components/ui/native-select';
 import {Table, TableBody, TableCell, TableHead, TableHeader, TableRow} from '@/components/ui/table';
-import {WifiQrCode} from '@/components/wifi-qr-code';
-import {securityProtocols, wifiQrText, type WifiNetwork} from '@/lib/wifi';
+import {WifiCard} from '@/components/wifi-card';
+import {securityProtocols, type WifiNetwork} from '@/lib/wifi';
 
 const exampleText = 'WIFI:T:WPA;S:mynetwork;P:mypass;;';
 
@@ -39,16 +40,15 @@ const fields = [
 const QrFi = () => {
 	const [network, setNetwork] = useState<WifiNetwork>({security: 'WPA', ssid: '', password: '', isHidden: false});
 	const [isPasswordShown, setIsPasswordShown] = useState(false);
-	const qrText = wifiQrText(network);
 
 	return (
 		<>
-			<h1>QR-FI</h1>
+			<PageTitle>QR-FI</PageTitle>
 			<div className="grid items-center gap-8 sm:grid-cols-2">
 				<div className="space-y-6">
 					<p>
-						Make a QR code that guests scan to join your WiFi. Your details stay in this browser, but anyone who scans
-						the code can read the password, so share a guest network if you have one.
+						Print a card that guests scan to join your WiFi. Your details stay in this browser, but anyone who scans the
+						code can read the password, so share a guest network if you have one.
 					</p>
 					<div className="space-y-2 **:data-[slot=native-select-wrapper]:w-full">
 						<Label htmlFor="security">Network Security Protocol</Label>
@@ -105,16 +105,7 @@ const QrFi = () => {
 						Hidden network
 					</Label>
 				</div>
-				<div className="flex justify-center">
-					{qrText ? (
-						<WifiQrCode text={qrText} ssid={network.ssid} />
-					) : (
-						<div className="flex size-[250px] flex-col items-center justify-center gap-2 rounded-xl border border-dashed text-sm text-muted-foreground">
-							<QrCode className="size-10" aria-hidden="true" />
-							Your code appears here
-						</div>
-					)}
-				</div>
+				<WifiCard network={network} isPasswordShown={isPasswordShown} />
 			</div>
 			<h2>Make it yourself</h2>
 			<p>

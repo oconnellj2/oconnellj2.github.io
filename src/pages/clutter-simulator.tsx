@@ -22,6 +22,7 @@ import {CopyButton} from '@/components/copy-button';
 import {EchoDiagram, echoSteps} from '@/components/echo-diagram';
 import {EchoSymbol} from '@/components/echo-symbol';
 import {ExternalLink} from '@/components/external-link';
+import {PageTitle} from '@/components/page-title';
 import {RadarCompare} from '@/components/radar-compare';
 import {RadarImage} from '@/components/radar-image';
 import {RadarScene} from '@/components/radar-scene';
@@ -313,9 +314,7 @@ const Hero = () => (
 	<div className="full-bleed -mt-8 border-b">
 		<div className="mx-auto max-w-4xl space-y-4 px-4 pt-6 pb-8">
 			<WorldLinks />
-			<h1 className="text-[clamp(2.5rem,9vw,5.25rem)] leading-none tracking-tight">
-				<TypedText text="Clutter Simulator" keystrokeMs={60} />
-			</h1>
+			<PageTitle>Clutter Simulator</PageTitle>
 			<div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
 				<p className="max-w-xl text-lg text-balance sm:text-xl">
 					On radar, a hillside can look like a buried layer. This simulates the echoes of the surface alone, to show
