@@ -2,7 +2,7 @@
 
 Every observation gets three layers that line up pixel for pixel: what the radar recorded, what the surface
 alone should return, and the two combined. The simulator decides what the surface explains. The combined layer
-is the recording, in gray, with only those echoes in orange. The simulator's own overlay makes the others blue.
+is the recording, in gray, with only those echoes in orange, like the simulator's own overlay.
 
 Run it in the folder of https://github.com/oconnellj2/clutter-simulator, with the folder for the images:
 
