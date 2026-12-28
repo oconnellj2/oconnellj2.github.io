@@ -18,22 +18,29 @@ import {
 	poolSize,
 	strengthOf,
 	strongBits,
-	strongLength,
 	type CharacterType,
-	type PasswordOptions
+	type PasswordOptions,
+	type Strength
 } from '@/lib/password';
 
 const typeColors: Record<CharacterType, string> = {
 	lowercase: 'text-foreground',
-	uppercase: 'text-teal',
-	numbers: 'text-amber',
-	symbols: 'text-rose'
+	uppercase: 'text-capital',
+	numbers: 'text-number',
+	symbols: 'text-special'
+};
+
+const strengthColors: Record<Strength, string> = {
+	terrible: 'text-weak',
+	weak: 'text-weak',
+	good: 'text-good',
+	strong: 'text-strong'
 };
 
 const optionalTypes: {type: CharacterType; label: string; sample: string}[] = [
 	{type: 'uppercase', label: 'Capital letters', sample: 'ABC'},
 	{type: 'numbers', label: 'Numbers', sample: '123'},
-	{type: 'symbols', label: 'Symbols', sample: '!&*'}
+	{type: 'symbols', label: 'Special characters', sample: '!&*'}
 ];
 
 // One RTX 4090 in hashcat 6.2.6: NTLM at 288.5 GH/s, and bcrypt at 184 kH/s with 32 iterations.
@@ -71,7 +78,7 @@ const PassGen = () => {
 									</span>
 								))}
 							</code>
-							<output className={cn('flex items-center gap-1.5 text-sm', isStrong && 'text-muted-foreground')}>
+							<output className={cn('flex items-center gap-1.5 text-sm', strengthColors[strength])}>
 								{isStrong ? (
 									<ShieldCheck aria-hidden="true" className="size-4 shrink-0" />
 								) : (
@@ -80,7 +87,7 @@ const PassGen = () => {
 								<span>
 									<span className="sr-only">Strength: </span>
 									<span className="inline-block capitalize">{strength}</span>
-									{!isStrong && `. ${strongLength(types)} characters would be strong.`}
+									{!isStrong && '. Longer is stronger.'}
 								</span>
 							</output>
 						</div>

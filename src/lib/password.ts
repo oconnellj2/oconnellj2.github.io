@@ -36,17 +36,16 @@ export const generatePassword = ({length, types}: PasswordOptions): string => {
 
 export const entropyBits = ({length, types}: PasswordOptions) => length * Math.log2(poolSize(types));
 
-/** The shortest length that makes a strong password of these characters. */
-export const strongLength = (types: CharacterType[]) => Math.ceil(strongBits / Math.log2(poolSize(types)));
-
 /** From here on, a password is strong. */
-export const strongBits = 80;
+export const strongBits = 100;
 
 const strengths = [
 	{name: 'terrible', minimumBits: 0},
 	{name: 'weak', minimumBits: 40},
-	{name: 'average', minimumBits: 60},
+	{name: 'good', minimumBits: 60},
 	{name: 'strong', minimumBits: strongBits}
-];
+] as const;
 
 export const strengthOf = (bits: number) => strengths.findLast(({minimumBits}) => bits >= minimumBits)!.name;
+
+export type Strength = ReturnType<typeof strengthOf>;

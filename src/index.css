@@ -26,9 +26,12 @@
 	--radius-xl: calc(var(--radius) + 4px);
 	--color-card: var(--card);
 	--color-card-foreground: var(--card-foreground);
-	--color-teal: var(--teal);
-	--color-amber: var(--amber);
-	--color-rose: var(--rose);
+	--color-capital: var(--capital);
+	--color-number: var(--number);
+	--color-special: var(--special);
+	--color-weak: var(--weak);
+	--color-good: var(--good);
+	--color-strong: var(--strong);
 	--color-explained: var(--explained);
 	--color-unexplained: var(--unexplained);
 	--color-stage: #05070e;
@@ -55,9 +58,13 @@
 	--foreground: #000;
 	--card: #fff;
 	--card-foreground: #000;
-	--teal: #0f766e;
-	--amber: #b45309;
-	--rose: #be123c;
+	/* The characters of a password stay clear of the green, amber and red of its strength. */
+	--capital: #0e7490;
+	--number: #4338ca;
+	--special: #a21caf;
+	--weak: #b91c1c;
+	--good: #b45309;
+	--strong: #15803d;
 	/* Radar echoes that the surface explains, and those that it does not. */
 	--explained: #b84000;
 	--unexplained: #525252;
@@ -84,9 +91,12 @@
 	--foreground: #fff;
 	--card: #0a0a0a;
 	--card-foreground: #fff;
-	--teal: #2dd4bf;
-	--amber: #fbbf24;
-	--rose: #fb7185;
+	--capital: #22d3ee;
+	--number: #a5b4fc;
+	--special: #e879f9;
+	--weak: #f87171;
+	--good: #fbbf24;
+	--strong: #4ade80;
 	--explained: #f99a45;
 	--unexplained: #d4d4d4;
 	--popover: #0d0d0d;

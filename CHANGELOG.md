@@ -8,7 +8,8 @@
 - Zip Viz starts with what it does. The sources of its data are below the map.
 - The WiFi card follows light and dark mode, and still prints black on white.
 - QR-FI says when a password is too short for WPA.
-- The strength of a password is a word in its box, which says how many characters would make a weak one strong.
+- The strength of a password is a colored word in its box. Strong now starts at 100 bits, which takes 16 characters of every type.
+- The characters of a password have new colors, apart from those of its strength.
 - The Password Generator says where strong starts, and shows its formula with the numbers of the password.
 - The arrow keys no longer move the zip code map. Dragging and searching do.
 - The slider between radar images shows in the high contrast mode of Windows.
