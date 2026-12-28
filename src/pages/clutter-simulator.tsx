@@ -103,8 +103,8 @@ const limits = [
 	},
 	{
 		icon: ScanSearch,
-		title: 'Blue is not proof',
-		body: 'It is a reason to look closer, not proof of something buried.'
+		title: 'Gray is not proof',
+		body: 'An echo that the surface does not explain is a reason to look closer, not proof of something buried.'
 	}
 ];
 
@@ -183,7 +183,7 @@ const HeroImage = () => {
 			<RadarImage
 				{...image}
 				layer="combined"
-				alt="The north polar ice cap of Mars in a radargram. Its surface is orange, and the layers of ice below it are blue."
+				alt="The north polar ice cap of Mars in a radargram. Its surface is orange, and the layers of ice below it are gray."
 				fetchPriority="high"
 				className="absolute inset-0 size-full animate-reveal object-cover object-[32%_8%]"
 				style={{animationPlayState}}
@@ -347,7 +347,9 @@ const ClutterSimulator = () => (
 					contains surface echoes and nothing else.
 				</p>
 			</div>
-			<p className="max-w-2xl text-lg text-pretty">Every echo in the radargram then gets one of two colors.</p>
+			<p className="max-w-2xl text-lg text-pretty">
+				Echoes in the radargram that the simulation has too turn orange. The rest stay gray.
+			</p>
 			<dl className="grid gap-4 sm:grid-cols-2">
 				<div className="space-y-2 rounded-xl border bg-card p-6">
 					<dt className="flex items-center gap-3 text-lg font-semibold text-explained">
@@ -357,7 +359,7 @@ const ClutterSimulator = () => (
 				</div>
 				<div className="space-y-2 rounded-xl border bg-card p-6">
 					<dt className="flex items-center gap-3 text-lg font-semibold text-unexplained">
-						<EchoSymbol verdict="unexplained" className="size-4" /> Blue
+						<EchoSymbol verdict="unexplained" className="size-4" /> Gray
 					</dt>
 					<dd>The simulation has no clear echo here. It may come from below the ground.</dd>
 				</div>

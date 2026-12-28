@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.7.0 - 2026-12-28
+
+- The combined radar images stay gray, and only the echoes that the surface explains turn orange. The blue of the others looked like a finding, but only meant "not explained".
+- The streak in the ice cap of Mars is traced to its source, the wall of a trough 38 km to the left of the track.
+
 ## 2.6.0 - 2026-12-28
 
 - A page that cannot be downloaded says so and offers to reload. Before, the whole site went blank.

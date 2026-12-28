@@ -30,7 +30,7 @@ export const projectPages = {
 		path: '/clutter-simulator',
 		title: 'Clutter Simulator',
 		description:
-			'Simulates radar echoes of the surface, to allow researchers to better interpret subsurface sounding terrain.',
+			'Simulates radar echoes of the surface, to allow researchers to better interpret subsurface sounding data.',
 		preview: {
 			image: '/previews/clutter-simulator.jpg',
 			alt: 'Clutter Simulator, above the north polar ice cap of Mars, half as a radargram and half as a simulation of its surface'

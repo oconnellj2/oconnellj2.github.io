@@ -58,7 +58,7 @@
 	--rose: #be123c;
 	/* Radar echoes that the surface explains, and those that it does not. */
 	--explained: #b84000;
-	--unexplained: #1a62a8;
+	--unexplained: #525252;
 	--popover: #fff;
 	--popover-foreground: #000;
 	--primary: #000;
@@ -86,7 +86,7 @@
 	--amber: #fbbf24;
 	--rose: #fb7185;
 	--explained: #f99a45;
-	--unexplained: #82bdf7;
+	--unexplained: #d4d4d4;
 	--popover: #0d0d0d;
 	--popover-foreground: #fff;
 	--primary: #fff;
