@@ -22,9 +22,11 @@ type Choice = {
 	aliases?: string;
 	/** Only shows for someone who types a part of its name. */
 	isRare?: boolean;
-	/** The state of a switch. The dialog stays open to show it. */
-	isOn?: boolean;
+	/** Shows which mode is on. The dialog stays open to show the change. */
+	isTheme?: boolean;
 };
+
+const modes = ['light', 'dark'] as const;
 
 const openTab = (url: string) => window.open(url, '_blank', 'noopener');
 
@@ -44,21 +46,13 @@ const useChoices = (typed: string): Choice[] => {
 		})),
 		{
 			group: 'Commands',
-			name: '/dark',
-			hint: 'Dark mode',
-			icon: Moon,
-			run: () => setTheme(isDark ? 'light' : 'dark'),
-			aliases: '/toggle /theme',
-			isOn: isDark
-		},
-		{
-			group: 'Commands',
-			name: '/light',
-			hint: 'Light mode',
-			icon: Sun,
-			run: () => setTheme(isDark ? 'light' : 'dark'),
-			isRare: true,
-			isOn: !isDark
+			name: '/theme',
+			hint: '',
+			icon: isDark ? Moon : Sun,
+			// Someone who types a mode wants that one, even if it is already on.
+			run: () => setTheme(modes.find(mode => words.includes(mode)) ?? (isDark ? 'light' : 'dark')),
+			aliases: '/dark /light /dark-mode /light-mode /toggle',
+			isTheme: true
 		},
 		{
 			group: 'Commands',
@@ -110,7 +104,8 @@ const useChoices = (typed: string): Choice[] => {
 const SearchBox = ({canType, onClose}: {canType: boolean; onClose: () => void}) => {
 	const [typed, setTyped] = useState('');
 	const [active, setActive] = useState(0);
-	const [message, setMessage] = useState('');
+	const isDark = useIsDark();
+	const [isThemeRun, setIsThemeRun] = useState(false);
 	const choices = useChoices(typed);
 	const inputRef = useRef<HTMLInputElement>(null);
 	const id = useId();
@@ -119,9 +114,9 @@ const SearchBox = ({canType, onClose}: {canType: boolean; onClose: () => void}) 
 		if (canType) inputRef.current!.focus();
 	}, [canType]);
 
-	const run = ({run: act, hint, isOn}: Choice) => {
-		if (isOn === undefined) onClose();
-		else setMessage(`${hint} is ${isOn ? 'off' : 'on'}`);
+	const run = ({run: act, isTheme}: Choice) => {
+		if (isTheme) setIsThemeRun(true);
+		else onClose();
 		act();
 	};
 	const onKeyDown = (event: KeyboardEvent) => {
@@ -144,7 +139,7 @@ const SearchBox = ({canType, onClose}: {canType: boolean; onClose: () => void}) 
 				<input
 					ref={inputRef}
 					role="combobox"
-					aria-label="Search projects and commands"
+					aria-label="Search pages and commands"
 					aria-expanded="true"
 					aria-controls={`${id}-list`}
 					aria-autocomplete="list"
@@ -154,7 +149,7 @@ const SearchBox = ({canType, onClose}: {canType: boolean; onClose: () => void}) 
 					onChange={event => {
 						setTyped(event.target.value);
 						setActive(0);
-						setMessage('');
+						setIsThemeRun(false);
 					}}
 					onKeyDown={onKeyDown}
 					autoComplete="off"
@@ -167,7 +162,7 @@ const SearchBox = ({canType, onClose}: {canType: boolean; onClose: () => void}) 
 				</Button>
 			</div>
 			<div className="overflow-y-auto overscroll-contain p-2">
-				<div id={`${id}-list`} role="listbox" aria-label="Projects and commands">
+				<div id={`${id}-list`} role="listbox" aria-label="Pages and commands">
 					{groups
 						.filter(group => choices.some(choice => choice.group === group))
 						.map(group => (
@@ -201,14 +196,23 @@ const SearchBox = ({canType, onClose}: {canType: boolean; onClose: () => void}) 
 														{choice.hint}
 													</span>
 												</span>
-												{choice.isOn !== undefined && (
-													<span
-														className={cn(
-															'w-9 rounded-full border border-foreground/40 text-center text-xs',
-															choice.isOn && 'bg-foreground text-background'
-														)}
-													>
-														{choice.isOn ? 'On' : 'Off'}
+												{choice.isTheme && (
+													<span className="flex rounded-full border border-foreground/40 p-0.5 text-xs">
+														<span className="sr-only">{isDark ? 'Dark' : 'Light'} mode is on</span>
+														{modes.map(mode => (
+															<span
+																key={mode}
+																aria-hidden="true"
+																className={cn(
+																	'rounded-full px-2 capitalize',
+																	mode === (isDark ? 'dark' : 'light')
+																		? 'bg-foreground text-background forced-colors:outline'
+																		: 'text-muted-foreground'
+																)}
+															>
+																{mode}
+															</span>
+														))}
 													</span>
 												)}
 											</button>
@@ -218,7 +222,9 @@ const SearchBox = ({canType, onClose}: {canType: boolean; onClose: () => void}) 
 						))}
 				</div>
 				<output className={cn('block px-2 text-sm text-muted-foreground', choices.length > 0 && 'sr-only')}>
-					{choices.length > 0 ? message : `Nothing here matches “${typed}”.`}
+					{choices.length > 0
+						? isThemeRun && `${isDark ? 'Dark' : 'Light'} mode is on`
+						: `Nothing here matches “${typed}”.`}
 				</output>
 			</div>
 		</>
@@ -267,14 +273,14 @@ export const SearchDialog = () => {
 				className="font-normal text-muted-foreground"
 			>
 				<Search />
-				Projects
+				Explore
 				<kbd aria-hidden="true" className="ml-3 font-mono text-xs pointer-coarse:hidden">
 					{isMac ? '⌘K' : 'Ctrl K'}
 				</kbd>
 			</Button>
 			<dialog
 				ref={dialogRef}
-				aria-label="Search"
+				aria-label="Explore"
 				// The event comes late, when the dialog may be open again.
 				onClose={({currentTarget}) => !currentTarget.open && setOpened(null)}
 				className="mx-auto mt-[12dvh] max-h-[min(40rem,76dvh)] w-md max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-xl border border-foreground/15 bg-popover/75 text-popover-foreground shadow-2xl backdrop-blur-xl backdrop-saturate-150 outline-none backdrop:bg-background/35 backdrop:backdrop-blur-sm open:flex open:animate-in open:duration-150 open:fade-in open:slide-in-from-top-2 pointer-coarse:mt-4 pointer-coarse:max-h-[calc(100dvh-2rem)] [@media(prefers-reduced-transparency:reduce)]:bg-popover"

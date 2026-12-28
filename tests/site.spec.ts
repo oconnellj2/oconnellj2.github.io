@@ -63,7 +63,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
 		await expect(page.getByRole('heading', {name: 'Page not found'})).toBeVisible();
 		await expectAccessible(page);
 
-		await page.getByRole('button', {name: /projects/i}).click();
+		await page.getByRole('button', {name: /explore/i}).click();
 		await expect(page.getByRole('option').first()).toBeVisible();
 		await expectAccessible(page);
 
@@ -82,7 +82,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
 
 test('the search leads to every page with a keyboard alone', async ({page}) => {
 	await page.goto('/');
-	await expect(page.getByRole('button', {name: /projects/i})).toBeVisible();
+	await expect(page.getByRole('button', {name: /explore/i})).toBeVisible();
 	await page.keyboard.press('ControlOrMeta+k');
 	await expect(page.getByRole('combobox')).toBeFocused();
 	await expect(page.getByRole('option')).toHaveText([
@@ -91,7 +91,7 @@ test('the search leads to every page with a keyboard alone', async ({page}) => {
 		/qr-fi/i,
 		/password generator/i,
 		/zip viz/i,
-		/^\/dark/,
+		/^\/theme/,
 		/^\/linkedin/,
 		/^\/github/,
 		/^\/email/,
@@ -149,13 +149,13 @@ test('the header stays at the top while the page scrolls', async ({page}) => {
 	const greeting = page.getByRole('banner').getByRole('link', {name: 'Home'});
 	await expect(page.getByRole('heading', {level: 1})).toBeVisible();
 	await page.evaluate(() => scrollTo({top: 500, behavior: 'instant'}));
-	await expect(page.getByRole('button', {name: /projects/i})).toBeInViewport({ratio: 1});
+	await expect(page.getByRole('button', {name: /explore/i})).toBeInViewport({ratio: 1});
 	await expect(greeting).toBeInViewport({ratio: 1});
 });
 
 test('closing the search returns focus to its button', async ({page}) => {
 	await page.goto('/');
-	const button = page.getByRole('button', {name: /projects/i});
+	const button = page.getByRole('button', {name: /explore/i});
 	await button.press('Enter');
 	await expect(page.getByRole('option').first()).toBeVisible();
 	await page.keyboard.press('Escape');
@@ -175,20 +175,27 @@ test('commands switch the theme back and forth without closing the search', asyn
 	const background = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
 	await page.emulateMedia({colorScheme: 'light'});
 	await page.goto('/');
-	await expect(page.getByRole('button', {name: /projects/i})).toBeVisible();
+	await expect(page.getByRole('button', {name: /explore/i})).toBeVisible();
 	await page.keyboard.press('ControlOrMeta+k');
 	await expect(page.getByRole('combobox')).toBeFocused();
 	await page.keyboard.type('/dark');
 	await page.keyboard.press('Enter');
 	await expect.poll(background).toBe('rgb(0, 0, 0)');
 	await expect(page.getByRole('dialog').getByRole('status')).toHaveText('Dark mode is on');
-	const dark = page.getByRole('group', {name: 'Commands'}).getByRole('option', {name: '/dark'});
-	await expect(dark).toHaveText(/On$/);
-	await dark.click();
-	await expect(dark).toHaveText(/Off$/);
+	const input = page.getByRole('combobox');
+	await input.fill('/light');
+	await page.keyboard.press('Enter');
 	await expect.poll(background).toBe('rgb(255, 255, 255)');
-	await page.getByRole('combobox').fill('/light');
-	await expect(page.getByRole('option')).toHaveText([/^\/light.*On$/]);
+	// Asking for the mode that is on changes nothing.
+	await page.keyboard.press('Enter');
+	await expect.poll(background).toBe('rgb(255, 255, 255)');
+	await input.fill('');
+	const theme = page.getByRole('group', {name: 'Commands'}).getByRole('option', {name: '/theme'});
+	await expect(theme).toContainText('Light mode is on');
+	await theme.click();
+	await expect(theme).toContainText('Dark mode is on');
+	await theme.click();
+	await expect.poll(background).toBe('rgb(255, 255, 255)');
 
 	await page.getByRole('combobox').fill('nothing like this');
 	await expect(page.getByRole('dialog').getByRole('status')).toContainText('Nothing here matches');
@@ -324,7 +331,7 @@ test('an unknown address says so and leads home', async ({page}) => {
 test('icon buttons explain themselves on keyboard focus', async ({page, isMobile}) => {
 	test.skip(isMobile, 'Phones have no keyboard focus');
 	await page.goto('/');
-	await page.getByRole('button', {name: /projects/i}).focus();
+	await page.getByRole('button', {name: /explore/i}).focus();
 	await page.getByRole('button', {name: /dark mode/i}).focus();
 	await expect(page.getByRole('tooltip')).toHaveText('Switch to dark mode');
 });

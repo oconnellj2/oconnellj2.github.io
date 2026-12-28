@@ -34,7 +34,7 @@ for (const path of ['/', '/clutter-simulator', '/pass-gen', '/qr-fi', '/zip-viz'
 
 test('the search suits a touch screen', async ({page}) => {
 	await page.goto('/');
-	await page.getByRole('button', {name: /projects/i}).tap();
+	await page.getByRole('button', {name: /explore/i}).tap();
 	const options = page.getByRole('option');
 	await expect(options.first()).toBeVisible();
 	// The keyboard of the phone would cover the list.
