@@ -10,7 +10,11 @@ export default defineConfig({
 	reporter: process.env.CI ? [['github'], ['list']] : 'list',
 	use: {baseURL: liveURL ?? 'http://localhost:4173', trace: 'on-first-retry'},
 	projects: [
-		{name: 'chrome', use: devices['Desktop Chrome']},
+		{
+			name: 'chrome',
+			// On Linux, smoothed text gets colored edges, which tests that look at colors would count.
+			use: {...devices['Desktop Chrome'], launchOptions: {args: ['--disable-lcd-text']}}
+		},
 		{name: 'firefox', use: devices['Desktop Firefox']},
 		{name: 'iphone', use: devices['iPhone 15']},
 		{name: 'pixel', use: devices['Pixel 7']}
