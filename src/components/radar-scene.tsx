@@ -16,7 +16,7 @@ const camera = (views: View[]) => {
 	const follow = (side: keyof Area) => track(views.map(({area}) => area[side]));
 
 	return {
-		'--image-width': `max(100cqw, 100cqh * 8 / 3, min(100cqw / ${follow('width')}, 100cqh * 8 / 3 / ${follow('height')}))`,
+		'--image-width': `max(100cqw, var(--least-height) * 8 / 3, min(100cqw / ${follow('width')}, 100cqh * 8 / 3 / ${follow('height')}))`,
 		'--image-height': 'calc(var(--image-width) * 3 / 8)',
 		'--image-left': `clamp(100cqw - var(--image-width), 50cqw - ${follow('x')} * var(--image-width), 0px)`,
 		'--image-top': `clamp(100cqh - var(--image-height), 50cqh - ${follow('y')} * var(--image-height), 0px)`
@@ -42,7 +42,7 @@ const LayerWipe = ({
 				layer={layer}
 				{...props}
 				sizes="max(100vw, 160vh)"
-				className="absolute top-0 left-0 h-(--image-height) w-(--image-width) max-w-none"
+				className="absolute top-0 left-0 h-(--image-height) w-(--image-width) max-w-none beside:mask-t-from-85%"
 				style={{
 					translate: 'var(--image-left) var(--image-top)',
 					clipPath: `inset(0 calc(var(--image-left) + var(--image-width) - 100cqw * ${shown}) 0 0)`
@@ -110,7 +110,7 @@ export const RadarScene = ({world, views}: {world: World; views: View[]}) => {
 	return (
 		<div
 			aria-hidden="true"
-			className="dark absolute inset-0 bg-stage font-mono text-xs text-foreground uppercase"
+			className="dark absolute inset-0 bg-stage font-mono text-xs text-foreground uppercase [--least-height:100cqh] beside:[--least-height:65cqh]"
 			style={camera(views)}
 		>
 			{layers.map(layer => (

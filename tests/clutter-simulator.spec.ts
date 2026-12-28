@@ -26,10 +26,11 @@ const layerOf = ({data, width, height}: PNG, from: number, to: number) => {
 };
 const layerShown = async (figure: Locator) => layerOf(PNG.sync.read(await figure.screenshot()), 0, 1);
 
-/** Scrolls until a heading is in the space below the figure, or partway to the next one. */
+/** Scrolls until a heading is where it is read, below or beside the figure, or partway to the next one. */
 const scrollToStep = (page: Page, title: string, extra = 0) =>
 	page.getByRole('heading', {name: title}).evaluate((heading, rest) => {
-		const line = innerHeight * 0.78;
+		const isBeside = heading.getBoundingClientRect().left > innerWidth / 2;
+		const line = innerHeight * (isBeside ? 0.45 : 0.78);
 		scrollTo({top: scrollY + heading.getBoundingClientRect().top - line + rest, behavior: 'instant'});
 	}, extra);
 
@@ -55,7 +56,7 @@ test('scrolling through the steps of Mars shows the recording, the simulation an
 	}
 });
 
-test('the rail under the figure leads to its steps', async ({page}) => {
+test('the rail along the figure leads to its steps', async ({page}) => {
 	const rail = page.getByRole('navigation', {name: 'Mars, steps'});
 	const simulated = rail.getByRole('button', {name: 'Simulation'});
 	// WebKit drops a smooth scroll that starts while the page still slides in, sooner than anyone could get here.
@@ -282,5 +283,23 @@ test('the cursor ends right after the last letter of every heading', async ({pag
 		});
 		expect(Math.abs(right)).toBeLessThan(4);
 		expect(Math.abs(up)).toBeLessThan(4);
+	}
+});
+
+test('wide windows and phones on their side show the steps beside the figure', async ({page}) => {
+	const rail = page.getByRole('navigation', {name: 'Mars, steps'});
+	const railIsUpright = async () => {
+		const {width, height} = (await rail.boundingBox())!;
+		return height > width;
+	};
+	for (const [width, height, isBeside] of [
+		[1280, 800, true],
+		[740, 360, true],
+		[390, 844, false],
+		[1080, 1920, false]
+	] as const) {
+		await page.setViewportSize({width, height});
+		await expect.poll(railIsUpright).toBe(isBeside);
+		expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
 	}
 });

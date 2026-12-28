@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.8.0 - 2026-12-28
+
+- In wide windows, the steps of the Clutter Simulator page scroll beside a figure as tall as the window, with an upright progress line.
+
 ## 2.7.0 - 2026-12-28
 
 - The combined radar images stay gray, and only the echoes that the surface explains turn orange. The blue of the others looked like a finding, but only meant "not explained".
