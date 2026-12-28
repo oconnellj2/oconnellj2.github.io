@@ -1,7 +1,6 @@
 import {Fragment, useState, type ComponentProps, type ReactNode} from 'react';
 import {
 	Archive,
-	ArrowDown,
 	ArrowUpRight,
 	ChartColumn,
 	Clock,
@@ -236,22 +235,18 @@ const CommandLink = ({children, ...props}: ComponentProps<'a'>) => (
 	</ExternalLink>
 );
 
-const Heading = ({kicker, title, id}: {kicker: string; title: string; id?: string}) => (
+const Heading = ({kicker, title}: {kicker: string; title: string}) => (
 	<div className="space-y-4">
 		<Kicker text={kicker} />
-		<h2
-			id={id}
-			tabIndex={id ? -1 : undefined}
-			className="scroll-mt-16 pt-0 text-3xl text-balance outline-none sm:text-5xl"
-		>
+		<h2 className="pt-0 text-3xl text-balance sm:text-5xl">
 			<TypedText text={title} />
 		</h2>
 	</div>
 );
 
-const Section = ({kicker, title, id, children}: {kicker: string; title: string; id?: string; children: ReactNode}) => (
+const Section = ({kicker, title, children}: {kicker: string; title: string; children: ReactNode}) => (
 	<section className="space-y-6 py-14 sm:py-20">
-		<Heading kicker={kicker} title={title} id={id} />
+		<Heading kicker={kicker} title={title} />
 		{children}
 	</section>
 );
@@ -288,16 +283,7 @@ const HeroImage = () => {
 	);
 };
 
-/** The heading takes the focus, so that a keyboard or a screen reader goes on from there. */
-const goToHeading = (id: string) => {
-	const heading = document.getElementById(id)!;
-	heading.focus({preventScroll: true});
-	heading.scrollIntoView({
-		behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
-	});
-};
-
-/** Leads to the three worlds. */
+/** Leads to the three worlds. The heading takes the focus, so that a keyboard or a screen reader goes on from there. */
 const WorldLinks = () => (
 	<nav
 		aria-label="Worlds"
@@ -307,7 +293,13 @@ const WorldLinks = () => (
 			<button
 				key={id}
 				type="button"
-				onClick={() => goToHeading(id)}
+				onClick={() => {
+					const heading = document.getElementById(id)!;
+					heading.focus({preventScroll: true});
+					heading.scrollIntoView({
+						behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
+					});
+				}}
 				className="group flex min-h-11 cursor-pointer items-center gap-2 rounded-md text-muted-foreground uppercase transition-colors outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
 			>
 				<Icon className="size-5 text-foreground transition-transform group-hover:scale-110" />
@@ -336,23 +328,14 @@ const Hero = () => (
 			</div>
 		</div>
 		<HeroImage />
-		<div className="mx-auto flex max-w-4xl flex-col justify-between gap-x-4 gap-y-6 px-4 py-4 font-mono text-xs uppercase sm:flex-row sm:items-end">
-			<dl className="grid flex-1 grid-cols-2 gap-x-4 gap-y-3 sm:flex sm:gap-x-12">
-				{heroSpecs.map(({name, value}) => (
-					<div key={name}>
-						<dt className="text-muted-foreground">{name}</dt>
-						<dd className="whitespace-nowrap normal-case">{value}</dd>
-					</div>
-				))}
-			</dl>
-			<button
-				type="button"
-				onClick={() => goToHeading('method')}
-				className="-my-3 flex min-h-11 shrink-0 cursor-pointer items-center gap-2 rounded-md uppercase underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
-			>
-				How it works <ArrowDown className="size-3.5" aria-hidden="true" />
-			</button>
-		</div>
+		<dl className="mx-auto grid max-w-4xl grid-cols-2 gap-x-4 gap-y-3 px-4 py-4 font-mono text-xs uppercase sm:flex sm:justify-between">
+			{heroSpecs.map(({name, value}) => (
+				<div key={name} className="sm:flex sm:gap-2">
+					<dt className="text-muted-foreground">{name}</dt>
+					<dd className="normal-case">{value}</dd>
+				</div>
+			))}
+		</dl>
 	</div>
 );
 
@@ -478,7 +461,7 @@ const ClutterSimulator = () => (
 			</section>
 		</div>
 
-		<Section kicker="The method" title="How it works" id="method">
+		<Section kicker="The method" title="How it works">
 			<p className="max-w-2xl text-lg text-pretty">
 				The numbers are those of SHARAD observation <code className="bg-transparent p-0">{mars.observation}</code>, the
 				ice cap above.

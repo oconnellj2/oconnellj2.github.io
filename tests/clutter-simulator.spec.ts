@@ -237,13 +237,6 @@ test('the symbols at the top lead to the worlds', async ({page}) => {
 	await expect(heading).toBeInViewport();
 });
 
-test('the button under the first image skips the worlds', async ({page}) => {
-	await page.getByRole('button', {name: 'How it works'}).click();
-	const heading = page.getByRole('heading', {name: 'How it works'});
-	await expect(heading).toBeFocused();
-	await expect(heading).toBeInViewport();
-});
-
 test('a click on the rail changes the figure gradually', async ({page}) => {
 	const rail = page.getByRole('navigation', {name: 'Mars, steps'});
 	await entranceEnds(page);
