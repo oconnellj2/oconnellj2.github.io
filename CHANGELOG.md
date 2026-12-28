@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.10.0 - 2026-12-28
+
+- A search opens with ⌘K or Ctrl+K. It replaces the Projects menu, and runs commands such as `/dark` and `/email`.
+- QR-FI makes a card that prints as a folded stand, in place of a plain code to download.
+- The titles of all pages have one size, and type themselves out.
+
 ## 2.9.0 - 2026-12-28
 
 - The Clutter Simulator page shows the whole radar images to compare, with the ruler below them.

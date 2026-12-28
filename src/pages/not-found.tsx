@@ -1,5 +1,6 @@
 import {Link, useLocation} from 'react-router';
 
+import {PageTitle} from '@/components/page-title';
 import {Button} from '@/components/ui/button';
 
 const NotFound = () => {
@@ -7,7 +8,7 @@ const NotFound = () => {
 
 	return (
 		<>
-			<h1>Page not found</h1>
+			<PageTitle>Page not found</PageTitle>
 			<pre>
 				<code className="break-all">
 					<span className="text-muted-foreground">{'> '}</span>cd {pathname}

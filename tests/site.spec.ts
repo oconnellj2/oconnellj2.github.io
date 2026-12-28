@@ -64,14 +64,13 @@ for (const colorScheme of ['light', 'dark'] as const) {
 		await expectAccessible(page);
 
 		await page.getByRole('button', {name: /projects/i}).click();
-		await expect(page.getByRole('menuitem').first()).toBeVisible();
-		// Open menus sit outside the page landmarks by design.
-		await expectAccessible(page, ['region']);
+		await expect(page.getByRole('option').first()).toBeVisible();
+		await expectAccessible(page);
 
-		await page.getByRole('menuitem', {name: /qr-fi/i}).click();
+		await page.getByRole('option', {name: /qr-fi/i}).click();
 		await page.getByLabel('Network Name (SSID)').fill('cafe');
 		await page.getByLabel('Network Password').fill('espresso');
-		await expect(page.getByRole('button', {name: 'Download to print'})).toBeVisible();
+		await expect(page.getByRole('button', {name: 'Print/Save'})).toBeEnabled();
 		await expectAccessible(page);
 
 		await page.goto('/zip-viz');
@@ -81,33 +80,71 @@ for (const colorScheme of ['light', 'dark'] as const) {
 	});
 }
 
-test('the projects menu works with a keyboard alone', async ({page}) => {
+test('the search leads to every page with a keyboard alone', async ({page}) => {
 	await page.goto('/');
-	await page.getByRole('button', {name: /projects/i}).focus();
-	await page.keyboard.press('Enter');
-	await expect(page.getByRole('menuitem')).toHaveText([
+	await expect(page.getByRole('button', {name: /projects/i})).toBeVisible();
+	await page.keyboard.press('ControlOrMeta+k');
+	await expect(page.getByRole('combobox')).toBeFocused();
+	await expect(page.getByRole('option')).toHaveText([
+		/^home/i,
 		/clutter simulator/i,
 		/qr-fi/i,
 		/password generator/i,
-		/zip viz/i
+		/zip viz/i,
+		/^\/dark/,
+		/^\/email/,
+		/^\/source/
 	]);
-	await page.keyboard.press('ArrowDown');
-	await expect(page.getByRole('menuitem', {name: /qr-fi/i})).toBeFocused();
-	await page.keyboard.press('ArrowDown');
-	await expect(page.getByRole('menuitem', {name: /password generator/i})).toBeFocused();
+	const selected = page.getByRole('option', {selected: true});
+	await expect(selected).toHaveText(/^home/i);
+	await page.keyboard.press('ArrowUp');
+	await expect(selected).toHaveText(/^\/source/);
+	await page.keyboard.type('pass');
+	await expect(selected).toHaveText(/password generator/i);
 	await page.keyboard.press('Enter');
 	await expect(page.getByRole('heading', {name: 'Password Generator', exact: true})).toBeVisible();
 	await expect(page).toHaveTitle(/password generator/i);
 	await expect(page.getByRole('main')).toBeFocused();
+	await expect(page.getByRole('dialog')).toBeHidden();
 });
 
-test('closing the projects menu returns focus to its button', async ({page}) => {
+test('closing the search returns focus to its button', async ({page}) => {
 	await page.goto('/');
 	const button = page.getByRole('button', {name: /projects/i});
 	await button.press('Enter');
-	await expect(page.getByRole('menuitem').first()).toBeFocused();
+	await expect(page.getByRole('option').first()).toBeVisible();
 	await page.keyboard.press('Escape');
+	await expect(page.getByRole('dialog')).toBeHidden();
 	await expect(button).toBeFocused();
+
+	await button.press('Enter');
+	await page.getByRole('button', {name: 'Close'}).click();
+	await expect(page.getByRole('dialog')).toBeHidden();
+
+	await button.press('Enter');
+	await page.mouse.click(5, page.viewportSize()!.height - 5);
+	await expect(page.getByRole('dialog')).toBeHidden();
+});
+
+test('commands switch the theme back and forth without closing the search', async ({page}) => {
+	const background = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+	await page.emulateMedia({colorScheme: 'light'});
+	await page.goto('/');
+	await expect(page.getByRole('button', {name: /projects/i})).toBeVisible();
+	await page.keyboard.press('ControlOrMeta+k');
+	await expect(page.getByRole('combobox')).toBeFocused();
+	await page.keyboard.type('/dark');
+	await page.keyboard.press('Enter');
+	await expect.poll(background).toBe('rgb(0, 0, 0)');
+	await expect(page.getByRole('dialog').getByRole('status')).toHaveText('Dark mode is on');
+	await page.getByRole('combobox').fill('/light');
+	await page.keyboard.press('Enter');
+	await expect.poll(background).toBe('rgb(255, 255, 255)');
+
+	await page.getByRole('combobox').fill('nothing like this');
+	await expect(page.getByRole('dialog').getByRole('status')).toContainText('Nothing here matches');
+	await page.keyboard.press('Escape');
+	await expect(page.getByRole('button', {name: 'Switch to dark mode'})).toBeVisible();
 });
 
 test('the skip link moves focus to the content', async ({page, isMobile}) => {
