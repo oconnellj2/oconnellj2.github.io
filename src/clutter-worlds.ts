@@ -1,3 +1,4 @@
+import {clutterSections} from '@/clutter-sections';
 import {EarthSymbol, MarsSymbol, MoonSymbol, type PlanetSymbol} from '@/components/planet-symbols';
 import type {Step} from '@/components/scroll-stage';
 
@@ -45,7 +46,7 @@ export const worlds: World[] = [
 	{
 		id: 'mars',
 		name: 'Mars',
-		place: 'North polar ice cap',
+		place: clutterSections.mars,
 		icon: MarsSymbol,
 		intro: 'A cross section of the ice cap at the north pole of Mars. The ground track reaches 87.4° N.',
 		radar: 'MRO / SHARAD',
@@ -107,9 +108,10 @@ export const worlds: World[] = [
 	{
 		id: 'moon',
 		name: 'Lunar',
-		place: 'Tycho crater',
+		place: clutterSections.moon,
 		icon: MoonSymbol,
-		intro: 'A lunar impact crater 85 km wide. The ground track of Kaguya passes about 2 km from its center.',
+		intro:
+			"A lunar impact crater 85 km wide, recorded by the Lunar Radar Sounder (LRS) on Japan's Kaguya orbiter. The ground track passes about 2 km from its center.",
 		radar: 'Kaguya / LRS',
 		observation: 'LRS_SWH_RV20_20080613175958',
 		specs: [
@@ -162,9 +164,10 @@ export const worlds: World[] = [
 	{
 		id: 'earth',
 		name: 'Earth',
-		place: 'Barnard Glacier, Alaska',
+		place: clutterSections.earth,
 		icon: EarthSymbol,
-		intro: 'A cross section of a glacier valley and the mountains around it, recorded from a DHC‑3 Otter airplane.',
+		intro:
+			'A cross section of a glacier valley and the mountains around it, recorded from a DHC‑3 Otter airplane with the Arizona Radio Echo Sounder (ARES).',
 		radar: 'IceBridge / ARES',
 		observation: 'IRARES1B_20180523-191456',
 		specs: [

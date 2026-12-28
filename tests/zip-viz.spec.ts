@@ -2,7 +2,7 @@ import {expect, test, type Page} from '@playwright/test';
 import {geoAlbersUsa} from 'd3-geo';
 
 const zoomLevel = (page: Page) => page.getByRole('status', {name: 'Zoom level'});
-const map = (page: Page) => page.getByRole('application', {name: /map of the united states/i});
+const map = (page: Page) => page.getByRole('img', {name: /map of the united states/i});
 
 test.beforeEach(async ({page}) => {
 	await page.goto('/zip-viz');
@@ -86,34 +86,6 @@ test('clicking a dot looks up its zip code', async ({page}) => {
 	await map(page).click({position: {x: (x / 975) * box.width, y: (y / 610) * box.height}});
 	await expect(page.getByPlaceholder('enter a zip')).toHaveValue('99723');
 	await expect(zoomLevel(page)).toHaveText('12×');
-});
-
-test('the arrow keys move the zoomed map, and scroll the page before that', async ({page, isMobile}) => {
-	test.skip(isMobile, 'Phones have no arrow keys');
-	await page.setViewportSize({width: 1000, height: 500});
-	const pixels = () => map(page).evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
-	await map(page).focus();
-	const before = await page.evaluate(() => scrollY);
-	await page.keyboard.press('ArrowDown');
-	await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(before);
-
-	await page.emulateMedia({reducedMotion: 'reduce'});
-	await page.getByRole('button', {name: 'Zoom in'}).click();
-	await expect(zoomLevel(page)).toHaveText('2×');
-	await map(page).focus();
-	const unmoved = await pixels();
-	await page.keyboard.press('ArrowRight');
-	await expect.poll(pixels).not.toBe(unmoved);
-	await page.keyboard.press('ArrowLeft');
-	await expect.poll(pixels).toBe(unmoved);
-	await expect(zoomLevel(page)).toHaveText('2×');
-});
-
-test('an arrow key does not stop a running zoom', async ({page, isMobile}) => {
-	test.skip(isMobile, 'Phones have no arrow keys');
-	await page.getByRole('button', {name: 'Zoom in'}).click();
-	await map(page).press('ArrowRight');
-	await expect(zoomLevel(page)).toHaveText('2×');
 });
 
 test('the page can be used while the map is still loading', async ({page}) => {

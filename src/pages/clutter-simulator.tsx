@@ -1,4 +1,4 @@
-import {Fragment, useState, type ComponentProps, type ReactNode} from 'react';
+import {Fragment, useEffect, useState, type ComponentProps, type ReactNode} from 'react';
 import {
 	Archive,
 	ArrowUpRight,
@@ -15,7 +15,9 @@ import {
 	Triangle,
 	type LucideIcon
 } from 'lucide-react';
+import {useLocation} from 'react-router';
 
+import {clutterSections} from '@/clutter-sections';
 import {worlds, type World} from '@/clutter-worlds';
 import {GithubIcon} from '@/components/brand-icons';
 import {CopyButton} from '@/components/copy-button';
@@ -30,6 +32,7 @@ import {ScrollStage} from '@/components/scroll-stage';
 import {Ticker} from '@/components/ticker';
 import {TypedText} from '@/components/typed-text';
 import {Table, TableBody, TableCell, TableHead, TableHeader, TableRow} from '@/components/ui/table';
+import {goToHeading} from '@/lib/go-to-heading';
 
 const [mars, moon, earth] = worlds;
 
@@ -236,18 +239,18 @@ const CommandLink = ({children, ...props}: ComponentProps<'a'>) => (
 	</ExternalLink>
 );
 
-const Heading = ({kicker, title}: {kicker: string; title: string}) => (
+const Heading = ({kicker, id}: {kicker: string; id: keyof typeof clutterSections}) => (
 	<div className="space-y-4">
 		<Kicker text={kicker} />
-		<h2 className="pt-0 text-3xl text-balance sm:text-5xl">
-			<TypedText text={title} />
+		<h2 id={id} tabIndex={-1} className="scroll-mt-14 pt-0 text-3xl text-balance outline-none sm:text-5xl">
+			<TypedText text={clutterSections[id]} />
 		</h2>
 	</div>
 );
 
-const Section = ({kicker, title, children}: {kicker: string; title: string; children: ReactNode}) => (
+const Section = ({children, ...heading}: ComponentProps<typeof Heading> & {children: ReactNode}) => (
 	<section className="space-y-6 py-14 sm:py-20">
-		<Heading kicker={kicker} title={title} />
+		<Heading {...heading} />
 		{children}
 	</section>
 );
@@ -284,7 +287,7 @@ const HeroImage = () => {
 	);
 };
 
-/** Leads to the three worlds. The heading takes the focus, so that a keyboard or a screen reader goes on from there. */
+/** Leads to the three worlds. */
 const WorldLinks = () => (
 	<nav
 		aria-label="Worlds"
@@ -294,13 +297,7 @@ const WorldLinks = () => (
 			<button
 				key={id}
 				type="button"
-				onClick={() => {
-					const heading = document.getElementById(id)!;
-					heading.focus({preventScroll: true});
-					heading.scrollIntoView({
-						behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
-					});
-				}}
+				onClick={() => goToHeading(id, matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth')}
 				className="group flex min-h-11 cursor-pointer items-center gap-2 rounded-md text-muted-foreground uppercase transition-colors outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
 			>
 				<Icon className="size-5 text-foreground transition-transform group-hover:scale-110" />
@@ -350,7 +347,7 @@ const WorldSection = ({world, index}: {world: World; index: number}) => (
 				<h2
 					id={world.id}
 					tabIndex={-1}
-					className="scroll-mt-28 pt-0 text-4xl leading-none tracking-tight text-balance outline-none sm:text-6xl"
+					className="scroll-mt-14 pt-0 text-4xl leading-none tracking-tight text-balance outline-none sm:text-6xl"
 				>
 					<TypedText text={world.place} />
 				</h2>
@@ -384,214 +381,223 @@ const WorldSection = ({world, index}: {world: World; index: number}) => (
 	</section>
 );
 
-const ClutterSimulator = () => (
-	<>
-		<Hero />
+const ClutterSimulator = () => {
+	const location = useLocation();
 
-		<Section kicker="The problem" title="An echo does not say where it came from">
-			<div className="max-w-2xl space-y-4 text-lg text-pretty">
-				<p>
-					A subsurface sounding radar looks for layers below the ground. It measures how long an echo takes, but not
-					which direction it came from. A slope to the side can echo at the same time as a buried layer, and look just
-					like it. That is surface clutter.
-				</p>
-				<p>
-					Those layers are worth getting right. Ice on Mars records its past climate, and buried lava on the Moon
-					records its volcanic past. On Earth, the thickness of glaciers shows how much they can add to sea level.
-					Mistake a hillside for a layer, and you map ice that is not there.
-				</p>
-			</div>
-		</Section>
-		<div className="full-bleed border-y">
-			<ScrollStage
-				name="The problem"
-				label="Diagram, not to scale. A pulse spreads out from a radar above the ground. It reaches a buried layer at nadir, straight below, and an off-nadir hillside to the side at the same moment, so both echoes land on the same spot of the radar image."
-				steps={echoSteps}
-			>
-				<EchoDiagram />
-				<p aria-hidden="true" className="absolute top-4 left-4 font-mono text-xs text-muted-foreground uppercase">
-					Not to scale
-				</p>
-			</ScrollStage>
-		</div>
+	useEffect(() => {
+		if (location.hash) goToHeading(location.hash.slice(1), 'instant');
+	}, [location]);
 
-		<Section kicker="The answer" title="Simulate the surface">
-			<div className="max-w-2xl space-y-4 text-lg text-pretty">
-				<p>
-					Radar echoes come from interfaces, where one material meets another. The surface is the one interface that a
-					laser can measure from above. On Mars, the Mars Orbiter Laser Altimeter (MOLA) did that from orbit.
-				</p>
-				<p>
-					A laser stops at the surface, while radar goes on into the ground. So a simulation built on MOLA heights
-					contains surface echoes and nothing else.
-				</p>
-			</div>
-			<p className="max-w-2xl text-lg text-pretty">
-				Echoes in the radargram that the simulation has too turn orange. The rest stay gray.
-			</p>
-			<dl className="grid gap-4 sm:grid-cols-2">
-				<div className="space-y-2 rounded-xl border bg-card p-6">
-					<dt className="flex items-center gap-3 text-lg font-semibold text-explained">
-						<EchoSymbol verdict="explained" className="size-4" /> Orange
-					</dt>
-					<dd>The simulation has a clear echo here too. The surface explains it.</dd>
-				</div>
-				<div className="space-y-2 rounded-xl border bg-card p-6">
-					<dt className="flex items-center gap-3 text-lg font-semibold text-unexplained">
-						<EchoSymbol verdict="unexplained" className="size-4" /> Gray
-					</dt>
-					<dd>The simulation has no clear echo here. It may come from below the ground.</dd>
-				</div>
-			</dl>
-		</Section>
+	return (
+		<>
+			<Hero />
 
-		<div className="full-bleed border-b">
-			{worlds.map((world, index) => (
-				<WorldSection key={world.id} world={world} index={index} />
-			))}
-			<section className="border-t pt-14 pb-12 sm:pt-20">
-				<div className="mx-auto max-w-4xl space-y-6 px-4 pb-4">
-					<Heading kicker="Try it" title="Compare them yourself" />
-					<p className="max-w-2xl text-lg text-pretty">
-						Move the slider from the radargram, to the surface clutter simulation, to the two combined.
+			<Section kicker="The problem" id="problem">
+				<div className="max-w-2xl space-y-4 text-lg text-pretty">
+					<p>
+						The image above comes from the Shallow Radar (SHARAD) on NASA's Mars Reconnaissance Orbiter (MRO). A
+						subsurface sounding radar like this one looks for layers below the ground. It measures how long an echo
+						takes, but not which direction it came from. A slope to the side can echo at the same time as a buried
+						layer, and look just like it. That is surface clutter.
+					</p>
+					<p>
+						Those layers are worth getting right. Ice on Mars records its past climate, and buried lava on the Moon
+						records its volcanic past. On Earth, the thickness of glaciers shows how much they can add to sea level.
+						Mistake a hillside for a layer, and you map ice that is not there.
 					</p>
 				</div>
-				<RadarCompare />
-			</section>
-		</div>
+			</Section>
+			<div className="full-bleed border-y">
+				<ScrollStage
+					name="The problem"
+					label="Diagram, not to scale. A pulse spreads out from a radar above the ground. It reaches a buried layer at nadir, straight below, and an off-nadir hillside to the side at the same moment, so both echoes land on the same spot of the radar image."
+					steps={echoSteps}
+				>
+					<EchoDiagram />
+					<p aria-hidden="true" className="absolute top-4 left-4 font-mono text-xs text-muted-foreground uppercase">
+						Not to scale
+					</p>
+				</ScrollStage>
+			</div>
 
-		<Section kicker="The method" title="How it works">
-			<p className="max-w-2xl text-lg text-pretty">
-				The numbers are those of SHARAD observation <code className="bg-transparent p-0">{mars.observation}</code>, the
-				ice cap above.
-			</p>
-			<ol className="divide-y overflow-hidden rounded-xl border bg-card">
-				{method.map(({icon: Icon, title, body, formula, numbers}, index) => (
-					<li key={title} className="grid sm:grid-cols-[3fr_2fr]">
-						<div className="flex gap-4 p-6">
-							<Icon className="mt-0.5 size-6 shrink-0" strokeWidth={1.5} aria-hidden="true" />
-							<div className="space-y-2">
-								<h3 className="text-lg font-semibold">
-									<span aria-hidden="true" className="mr-2 font-mono text-xs font-normal text-muted-foreground">
-										0{index + 1}
-									</span>
-									{title}
-								</h3>
-								<p className="text-pretty text-muted-foreground">{body}</p>
-							</div>
-						</div>
-						<div className="flex flex-col justify-center gap-4 border-t bg-muted/40 p-6 sm:border-t-0 sm:border-l">
-							{formula && <div className="text-2xl [&>math]:mx-0 [&>math]:w-fit">{formula}</div>}
-							<ul className="list-none space-y-1 pl-0 font-mono text-xs leading-5 text-muted-foreground">
-								{numbers.map(number => (
-									<li key={number}>{number}</li>
-								))}
-							</ul>
-						</div>
-					</li>
-				))}
-			</ol>
-		</Section>
-
-		<Section kicker="The limits" title="How far to trust it">
-			<ul className="grid list-none space-y-0 gap-x-12 gap-y-8 pl-0 sm:grid-cols-2">
-				{limits.map(({icon: Icon, title, body}) => (
-					<li key={title} className="flex gap-4">
-						<Icon className="mt-0.5 size-6 shrink-0" strokeWidth={1.5} aria-hidden="true" />
-						<div>
-							<h3 className="text-lg font-semibold">{title}</h3>
-							<p className="text-muted-foreground">{body}</p>
-						</div>
-					</li>
-				))}
-			</ul>
-		</Section>
-
-		<Section kicker="Get started" title="Run it yourself">
-			<div className="rounded-xl border bg-card">
-				<div className="flex items-center justify-between border-b py-2 pr-2 pl-4 font-mono text-xs text-muted-foreground uppercase">
-					Terminal
-					<CopyButton label="Copy commands" text={commands} />
+			<Section kicker="The answer" id="answer">
+				<div className="max-w-2xl space-y-4 text-lg text-pretty">
+					<p>
+						Radar echoes come from interfaces, where one material meets another. The surface is the one interface that a
+						laser can measure from above. On Mars, the Mars Orbiter Laser Altimeter (MOLA) did that from orbit.
+					</p>
+					<p>
+						A laser stops at the surface, while radar goes on into the ground. So a simulation built on MOLA heights
+						contains surface echoes and nothing else.
+					</p>
 				</div>
-				<pre className="rounded-none bg-transparent leading-7 break-words">
-					<code className="bg-transparent">
-						{commands.split('\n').map((line, index, lines) => (
-							<span key={line} className="block">
-								<span aria-hidden="true" className="text-muted-foreground select-none">
-									${' '}
-								</span>
-								<TypedText text={line} keystrokeMs={25} waitFor={lines.slice(0, index).join('').length} />
-							</span>
-						))}
-					</code>
-				</pre>
-			</div>
-			<p>
-				It runs on Linux and macOS, with <code>make</code>, <code>git</code> and{' '}
-				<ExternalLink href="https://docs.astral.sh/uv/getting-started/installation/">uv</ExternalLink>. It downloads the
-				terrain and the radargram by itself, and no account is needed. These instruments work:
-			</p>
-			<Table>
-				<TableHeader>
-					<TableRow>
-						<TableHead>Mission / instrument</TableHead>
-						<TableHead>Where</TableHead>
-						<TableHead>Example</TableHead>
-					</TableRow>
-				</TableHeader>
-				<TableBody>
-					{radars.map(({radar, where, example}) => (
-						<TableRow key={radar}>
-							<TableCell className="whitespace-normal">{radar}</TableCell>
-							<TableCell>{where}</TableCell>
-							<TableCell className="whitespace-normal">
-								<code className="bg-transparent p-0">
-									<LongName>{example}</LongName>
-								</code>
-							</TableCell>
-						</TableRow>
-					))}
-				</TableBody>
-			</Table>
-			<CommandLink href={repository}>
-				<GithubIcon />
-				View source
-			</CommandLink>
-		</Section>
+				<p className="max-w-2xl text-lg text-pretty">
+					Echoes in the radargram that the simulation has too turn orange. The rest stay gray.
+				</p>
+				<dl className="grid gap-4 sm:grid-cols-2">
+					<div className="space-y-2 rounded-xl border bg-card p-6">
+						<dt className="flex items-center gap-3 text-lg font-semibold text-explained">
+							<EchoSymbol verdict="explained" className="size-4" /> Orange
+						</dt>
+						<dd>The simulation has a clear echo here too. The surface explains it.</dd>
+					</div>
+					<div className="space-y-2 rounded-xl border bg-card p-6">
+						<dt className="flex items-center gap-3 text-lg font-semibold text-unexplained">
+							<EchoSymbol verdict="unexplained" className="size-4" /> Gray
+						</dt>
+						<dd>The simulation has no clear echo here. It may come from below the ground.</dd>
+					</div>
+				</dl>
+			</Section>
 
-		<Section kicker="In the archive" title="Archived at NASA">
-			<p className="max-w-2xl text-lg text-pretty">
-				Surface clutter simulations of SHARAD observations are stored in NASA's Planetary Data System (PDS), at its{' '}
-				<ExternalLink href={geosciencesNode}>Geosciences Node</ExternalLink>. Each one comes with cluttergrams, a map of
-				where the echoes come from, and the positions of the spacecraft. Figure 3 of the user guide shows{' '}
-				<code>{mars.observation}</code>, the same observation as on this page.
-			</p>
-			<div className="flex flex-wrap gap-3">
-				<CommandLink href={nasaArchive}>
-					<Archive aria-hidden="true" />
-					PDS archive
-				</CommandLink>
-				<CommandLink href={userGuide}>
-					<FileText aria-hidden="true" />
-					User guide (PDF)
-				</CommandLink>
+			<div className="full-bleed border-b">
+				{worlds.map((world, index) => (
+					<WorldSection key={world.id} world={world} index={index} />
+				))}
+				<section className="border-t pt-14 pb-12 sm:pt-20">
+					<div className="mx-auto max-w-4xl space-y-6 px-4 pb-4">
+						<Heading kicker="Try it" id="compare" />
+						<p className="max-w-2xl text-lg text-pretty">
+							Move the slider from the radargram, to the surface clutter simulation, to the two combined.
+						</p>
+					</div>
+					<RadarCompare />
+				</section>
 			</div>
-			<div className="space-y-2 border-t pt-6 text-sm leading-6 text-muted-foreground">
-				<h3 className="font-semibold text-foreground">Credits</h3>
-				<p>
-					This simulator is the latest of several iterations. MultiSim/UTSIM, by Michael Christoffersen came first.
-					James O'Connell and Michael Christoffersen developed{' '}
-					<ExternalLink href="https://github.com/lpl-tapir/simc">simc</ExternalLink> in 2020. Roberto Aguilar, Brandon
-					S. Tober and the TAPIR lab at the University of Arizona have extended it since. This version brings these
-					lines of work together.
+
+			<Section kicker="The method" id="method">
+				<p className="max-w-2xl text-lg text-pretty">
+					The numbers are those of SHARAD observation <code className="bg-transparent p-0">{mars.observation}</code>,
+					the ice cap above.
 				</p>
+				<ol className="divide-y overflow-hidden rounded-xl border bg-card">
+					{method.map(({icon: Icon, title, body, formula, numbers}, index) => (
+						<li key={title} className="grid sm:grid-cols-[3fr_2fr]">
+							<div className="flex gap-4 p-6">
+								<Icon className="mt-0.5 size-6 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+								<div className="space-y-2">
+									<h3 className="text-lg font-semibold">
+										<span aria-hidden="true" className="mr-2 font-mono text-xs font-normal text-muted-foreground">
+											0{index + 1}
+										</span>
+										{title}
+									</h3>
+									<p className="text-pretty text-muted-foreground">{body}</p>
+								</div>
+							</div>
+							<div className="flex flex-col justify-center gap-4 border-t bg-muted/40 p-6 sm:border-t-0 sm:border-l">
+								{formula && <div className="text-2xl [&>math]:mx-0 [&>math]:w-fit">{formula}</div>}
+								<ul className="list-none space-y-1 pl-0 font-mono text-xs leading-5 text-muted-foreground">
+									{numbers.map(number => (
+										<li key={number}>{number}</li>
+									))}
+								</ul>
+							</div>
+						</li>
+					))}
+				</ol>
+			</Section>
+
+			<Section kicker="The limits" id="limits">
+				<ul className="grid list-none space-y-0 gap-x-12 gap-y-8 pl-0 sm:grid-cols-2">
+					{limits.map(({icon: Icon, title, body}) => (
+						<li key={title} className="flex gap-4">
+							<Icon className="mt-0.5 size-6 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+							<div>
+								<h3 className="text-lg font-semibold">{title}</h3>
+								<p className="text-muted-foreground">{body}</p>
+							</div>
+						</li>
+					))}
+				</ul>
+			</Section>
+
+			<Section kicker="Get started" id="run">
+				<div className="rounded-xl border bg-card">
+					<div className="flex items-center justify-between border-b py-2 pr-2 pl-4 font-mono text-xs text-muted-foreground uppercase">
+						Terminal
+						<CopyButton label="Copy commands" text={commands} />
+					</div>
+					<pre className="rounded-none bg-transparent leading-7 break-words">
+						<code className="bg-transparent">
+							{commands.split('\n').map((line, index, lines) => (
+								<span key={line} className="block">
+									<span aria-hidden="true" className="text-muted-foreground select-none">
+										${' '}
+									</span>
+									<TypedText text={line} keystrokeMs={25} waitFor={lines.slice(0, index).join('').length} />
+								</span>
+							))}
+						</code>
+					</pre>
+				</div>
 				<p>
-					Data: SHARAD and MOLA teams through the PDS, Kaguya LRS team through JAXA's DARTS, LOLA team, IceBridge ARES
-					through NSIDC, and ArcticDEM from the Polar Geospatial Center.
+					It runs on Linux and macOS, with <code>make</code>, <code>git</code> and{' '}
+					<ExternalLink href="https://docs.astral.sh/uv/getting-started/installation/">uv</ExternalLink>. It downloads
+					the terrain and the radargram by itself, and no account is needed. These instruments work:
 				</p>
-			</div>
-		</Section>
-	</>
-);
+				<Table>
+					<TableHeader>
+						<TableRow>
+							<TableHead>Mission / instrument</TableHead>
+							<TableHead>Where</TableHead>
+							<TableHead>Example</TableHead>
+						</TableRow>
+					</TableHeader>
+					<TableBody>
+						{radars.map(({radar, where, example}) => (
+							<TableRow key={radar}>
+								<TableCell className="whitespace-normal">{radar}</TableCell>
+								<TableCell>{where}</TableCell>
+								<TableCell className="whitespace-normal">
+									<code className="bg-transparent p-0">
+										<LongName>{example}</LongName>
+									</code>
+								</TableCell>
+							</TableRow>
+						))}
+					</TableBody>
+				</Table>
+				<CommandLink href={repository}>
+					<GithubIcon />
+					View source
+				</CommandLink>
+			</Section>
+
+			<Section kicker="In the archive" id="archive">
+				<p className="max-w-2xl text-lg text-pretty">
+					Surface clutter simulations of SHARAD observations are stored in NASA's Planetary Data System (PDS), at its{' '}
+					<ExternalLink href={geosciencesNode}>Geosciences Node</ExternalLink>. Each one comes with cluttergrams, a map
+					of where the echoes come from, and the positions of the spacecraft. Figure 3 of the user guide shows{' '}
+					<code>{mars.observation}</code>, the same observation as on this page.
+				</p>
+				<div className="flex flex-wrap gap-3">
+					<CommandLink href={nasaArchive}>
+						<Archive aria-hidden="true" />
+						PDS archive
+					</CommandLink>
+					<CommandLink href={userGuide}>
+						<FileText aria-hidden="true" />
+						User guide (PDF)
+					</CommandLink>
+				</div>
+				<div className="space-y-2 border-t pt-6 text-sm leading-6 text-muted-foreground">
+					<h3 className="font-semibold text-foreground">Credits</h3>
+					<p>
+						This simulator is the latest of several iterations. MultiSim/UTSIM, by Michael Christoffersen came first.
+						James O'Connell and Michael Christoffersen developed{' '}
+						<ExternalLink href="https://github.com/lpl-tapir/simc">simc</ExternalLink> in 2020. Roberto Aguilar, Brandon
+						S. Tober and the TAPIR lab at the University of Arizona have extended it since. This version brings these
+						lines of work together.
+					</p>
+					<p>
+						Data: SHARAD and MOLA teams through the PDS, Kaguya LRS team through JAXA's DARTS, LOLA team, IceBridge ARES
+						through NSIDC, and ArcticDEM from the Polar Geospatial Center.
+					</p>
+				</div>
+			</Section>
+		</>
+	);
+};
 
 export default ClutterSimulator;

@@ -55,7 +55,7 @@ test('the search suits a touch screen', async ({page}) => {
 
 test('tapping a dot on the map looks up its zip code', async ({page}) => {
 	await page.goto('/zip-viz');
-	const map = page.getByRole('application', {name: /map of the united states/i});
+	const map = page.getByRole('img', {name: /map of the united states/i});
 	await map.tap();
 	await expect(page.getByPlaceholder('enter a zip')).toHaveValue(/^[0-9]{5}$/);
 });

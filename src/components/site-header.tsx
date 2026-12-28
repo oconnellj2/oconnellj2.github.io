@@ -1,3 +1,5 @@
+import {useEffect, useRef, useState} from 'react';
+import {cn} from 'cn';
 import {Moon, Sun} from 'lucide-react';
 import {Link} from 'react-router';
 
@@ -24,12 +26,32 @@ const ThemeToggle = () => {
 	);
 };
 
+/** A bar that stays at the top. Its upper part, with the greeting on a narrow screen, scrolls away. */
 export const SiteHeader = () => {
 	const {greeting, isTyping} = useGreeting();
+	const headerRef = useRef<HTMLElement>(null);
+	const [isAtTop, setIsAtTop] = useState(true);
+
+	useEffect(() => {
+		// The header is only whole while the page is at its top.
+		const observer = new IntersectionObserver(([{isIntersecting}]) => setIsAtTop(isIntersecting), {threshold: 1});
+		observer.observe(headerRef.current!);
+		return () => observer.disconnect();
+	}, []);
 
 	return (
-		<header className="flex flex-col items-center justify-between gap-2 py-8 sm:flex-row">
-			<Link to="/" className="font-mono text-2xl font-semibold">
+		<header
+			ref={headerRef}
+			className="sticky -top-18 z-40 mb-6 flex flex-col items-center justify-between pt-8 sm:-top-6 sm:flex-row sm:pt-6 print:static short:static tiny:static"
+		>
+			<div
+				aria-hidden="true"
+				className={cn(
+					'absolute inset-y-0 left-1/2 -z-10 w-screen -translate-x-1/2 border-b border-foreground/10 bg-background/75 backdrop-blur-lg transition-opacity duration-300 print:hidden forced-colors:bg-[Canvas] short:hidden tiny:hidden [@media(prefers-reduced-transparency:reduce)]:bg-background',
+					isAtTop && 'opacity-0'
+				)}
+			/>
+			<Link to="/" className="h-10 font-mono text-2xl font-semibold sm:h-auto">
 				<span className="sr-only">Home</span>
 				<span aria-hidden="true" className="whitespace-pre">
 					<span className="text-muted-foreground">{'> '}</span>
@@ -39,7 +61,7 @@ export const SiteHeader = () => {
 					</bdi>
 				</span>
 			</Link>
-			<div className="flex items-center">
+			<div className="flex h-14 items-center">
 				<SearchDialog />
 				<WithTooltip label="LinkedIn">
 					<Button asChild variant="ghost" size="icon">

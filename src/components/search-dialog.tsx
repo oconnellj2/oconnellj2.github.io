@@ -1,10 +1,12 @@
 import {useCallback, useEffect, useId, useRef, useState, type KeyboardEvent} from 'react';
-import {Code, Home, Mail, Moon, Search, Sun, X, type LucideIcon} from 'lucide-react';
+import {Code, Hash, Home, Mail, Moon, Search, Sun, X, type LucideIcon} from 'lucide-react';
 import {useNavigate} from 'react-router';
 
+import {clutterSections} from '@/clutter-sections';
 import {Button} from '@/components/ui/button';
 import {setTheme, useIsDark} from '@/lib/use-theme';
 import {projects} from '@/projects';
+import {projectPages} from '@/site-pages';
 
 type Choice = {
 	name: string;
@@ -13,6 +15,8 @@ type Choice = {
 	run: () => void;
 	/** Other words that find it. */
 	aliases?: string;
+	/** Only shows for someone who types a part of its name, because there are many. */
+	isSection?: boolean;
 	/** Said once it has run. The dialog then stays open. */
 	result?: string;
 };
@@ -59,9 +63,21 @@ const useChoices = (typed: string): Choice[] => {
 			icon: Code,
 			run: () => window.open('https://github.com/oconnellj2/oconnellj2.github.io', '_blank', 'noopener'),
 			aliases: '/code /github'
-		}
+		},
+		...Object.entries(clutterSections).map(([id, title]) => ({
+			name: title,
+			hint: projectPages.clutterSimulator.title,
+			icon: Hash,
+			run: () => void navigate(`${projectPages.clutterSimulator.path}#${id}`),
+			aliases: id,
+			isSection: true
+		}))
 	];
-	return choices.filter(({name, hint, aliases}: Choice) => `${name} ${hint} ${aliases}`.toLowerCase().includes(words));
+	return choices.filter(({name, hint, aliases = '', isSection}: Choice) =>
+		isSection
+			? words && `${name} ${aliases}`.toLowerCase().includes(words)
+			: `${name} ${hint} ${aliases}`.toLowerCase().includes(words)
+	);
 };
 
 const SearchBox = ({canType, onClose}: {canType: boolean; onClose: () => void}) => {

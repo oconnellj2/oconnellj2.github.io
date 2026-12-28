@@ -108,6 +108,34 @@ test('the search leads to every page with a keyboard alone', async ({page}) => {
 	await expect(page.getByRole('dialog')).toBeHidden();
 });
 
+test('the search finds the sections of the Clutter Simulator page', async ({page}) => {
+	await page.goto('/zip-viz');
+	const heading = page.getByRole('heading', {name: 'How it works', exact: true});
+	const header = page.getByRole('banner');
+	// From another page, and then from the top of the same one.
+	for (let round = 0; round < 2; round++) {
+		await expect(page.getByRole('heading', {level: 1})).toBeVisible();
+		await page.keyboard.press('ControlOrMeta+k');
+		await expect(page.getByRole('combobox')).toBeFocused();
+		await expect(page.getByRole('option', {name: 'How it works'})).toHaveCount(0);
+		await page.keyboard.type('how it');
+		await expect(page.getByRole('option')).toHaveText([/^How it works/]);
+		await page.keyboard.press('Enter');
+		await expect(heading).toBeFocused();
+		await expect(heading).toBeInViewport();
+		const {y, height} = (await header.boundingBox())!;
+		await expect.poll(async () => (await heading.boundingBox())!.y).toBeGreaterThan(y + height);
+		await page.evaluate(() => scrollTo({top: 0, behavior: 'instant'}));
+	}
+});
+
+test('the header stays at the top while the page scrolls', async ({page}) => {
+	await page.goto('/pass-gen');
+	await expect(page.getByRole('heading', {level: 1})).toBeVisible();
+	await page.evaluate(() => scrollTo({top: 500, behavior: 'instant'}));
+	await expect(page.getByRole('button', {name: /projects/i})).toBeInViewport({ratio: 1});
+});
+
 test('closing the search returns focus to its button', async ({page}) => {
 	await page.goto('/');
 	const button = page.getByRole('button', {name: /projects/i});

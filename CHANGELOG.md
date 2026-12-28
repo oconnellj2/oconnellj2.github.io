@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.11.0 - 2026-12-28
+
+- The header stays at the top while the page scrolls, over a soft blur. The radar figures stop below it, and it scrolls away on phones held sideways.
+- The search finds the sections of the Clutter Simulator page, such as "How it works".
+- The Clutter Simulator page spells out SHARAD, MRO, LRS and ARES.
+- Zip Viz starts with what it does. The sources of its data are below the map.
+- The WiFi card follows light and dark mode, and still prints black on white.
+- QR-FI says when a password is too short for WPA.
+- The strength of a password is a word in its box, which says how many characters would make a weak one strong.
+- The Password Generator says where strong starts, and shows its formula with the numbers of the password.
+- The arrow keys no longer move the zip code map. Dragging and searching do.
+- The slider between radar images shows in the high contrast mode of Windows.
+
 ## 2.10.0 - 2026-12-28
 
 - A search opens with ⌘K or Ctrl+K. It replaces the Projects menu, and runs commands such as `/dark` and `/email`.

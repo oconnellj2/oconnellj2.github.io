@@ -44,8 +44,9 @@ const useSteps = () => {
 	const distances = useCallback(() => {
 		const figure = figureRef.current!;
 		const list = listRef.current!;
-		const isAboveText = list.offsetLeft < figure.offsetWidth && getComputedStyle(figure).position === 'sticky';
-		const readingLine = ((isAboveText ? figure.offsetHeight : 0) + innerHeight) / 2;
+		const {position, top: bar} = getComputedStyle(figure);
+		const isAboveText = list.offsetLeft < figure.offsetWidth && position === 'sticky';
+		const readingLine = (parseFloat(bar) + (isAboveText ? figure.offsetHeight : 0) + innerHeight) / 2;
 		return [...list.children].map(step => {
 			const {top, height} = step.getBoundingClientRect();
 			return top + height / 2 - readingLine;
@@ -193,7 +194,7 @@ export const ScrollStage = ({
 		>
 			<div
 				ref={figureRef}
-				className="sticky top-0 z-10 flex h-[60svh] flex-col bg-background after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-10 after:bg-linear-to-b after:from-background after:to-transparent beside:h-svh beside:after:hidden tiny:static tiny:h-72"
+				className="sticky top-(--bar) z-10 flex h-[calc(60svh-var(--bar))] flex-col bg-background after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-10 after:bg-linear-to-b after:from-background after:to-transparent beside:h-[calc(100svh-var(--bar))] beside:after:hidden tiny:static tiny:h-72"
 			>
 				<div role="img" aria-label={label} className="[container-type:size] relative flex-1 overflow-clip">
 					{children}
@@ -210,7 +211,7 @@ export const ScrollStage = ({
 				{steps.map(({title, body, note}, step) => (
 					<li
 						key={title}
-						className="flex min-h-[40svh] scroll-mt-[60svh] items-center py-6 beside:min-h-[70svh] beside:scroll-mt-0 beside:first:min-h-svh beside:last:min-h-svh tiny:scroll-mt-0"
+						className="flex min-h-[40svh] scroll-mt-[calc(60svh-var(--bar))] items-center py-6 beside:min-h-[70svh] beside:scroll-mt-0 beside:first:min-h-[calc(100svh-var(--bar))] beside:last:min-h-[calc(100svh-var(--bar))] tiny:scroll-mt-0"
 					>
 						<div className="grid w-full gap-x-12 gap-y-3 sm:grid-cols-2 beside:grid-cols-1">
 							<h3 className="text-xl leading-tight font-semibold text-balance sm:text-3xl short:text-2xl">

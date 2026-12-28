@@ -1,6 +1,6 @@
 import {useState} from 'react';
 import {cn} from 'cn';
-import {RefreshCw} from 'lucide-react';
+import {RefreshCw, ShieldAlert, ShieldCheck} from 'lucide-react';
 
 import {CopyButton} from '@/components/copy-button';
 import {ExternalLink} from '@/components/external-link';
@@ -15,8 +15,10 @@ import {
 	characterTypeOf,
 	entropyBits,
 	generatePassword,
-	highestStrength,
+	poolSize,
 	strengthOf,
+	strongBits,
+	strongLength,
 	type CharacterType,
 	type PasswordOptions
 } from '@/lib/password';
@@ -51,6 +53,7 @@ const PassGen = () => {
 	const {length, types} = options;
 	const bits = entropyBits(options);
 	const strength = strengthOf(bits);
+	const isStrong = bits >= strongBits;
 
 	return (
 		<>
@@ -59,14 +62,28 @@ const PassGen = () => {
 			<Card className="my-8">
 				<CardContent className="space-y-6">
 					<div className="flex items-center justify-between gap-4">
-						<code className="bg-transparent p-0 text-xl font-medium break-all">
-							{[...password].map((character, index) => (
-								// oxlint-disable-next-line react/no-array-index-key -- characters repeat and have no identity
-								<span key={index} className={typeColors[characterTypeOf(character)]}>
-									{character}
+						<div className="space-y-2">
+							<code className="bg-transparent p-0 text-xl font-medium break-all">
+								{[...password].map((character, index) => (
+									// oxlint-disable-next-line react/no-array-index-key -- characters repeat and have no identity
+									<span key={index} className={typeColors[characterTypeOf(character)]}>
+										{character}
+									</span>
+								))}
+							</code>
+							<output className={cn('flex items-center gap-1.5 text-sm', isStrong && 'text-muted-foreground')}>
+								{isStrong ? (
+									<ShieldCheck aria-hidden="true" className="size-4 shrink-0" />
+								) : (
+									<ShieldAlert aria-hidden="true" className="size-4 shrink-0" />
+								)}
+								<span>
+									<span className="sr-only">Strength: </span>
+									<span className="inline-block capitalize">{strength}</span>
+									{!isStrong && `. ${strongLength(types)} characters would be strong.`}
 								</span>
-							))}
-						</code>
+							</output>
+						</div>
 						<div className="flex gap-2">
 							<CopyButton label="Copy password" text={password} />
 							<IconButton
@@ -83,23 +100,6 @@ const PassGen = () => {
 								{replacements > 0 && <span key={replacements}>New password ready</span>}
 							</output>
 						</div>
-					</div>
-					<div className="flex items-center gap-3 text-sm">
-						<div aria-hidden="true" className="flex flex-1 gap-1">
-							{Array.from({length: highestStrength}, (_, step) => (
-								<span
-									key={step}
-									className={cn(
-										'h-1.5 flex-1 rounded-full transition-colors',
-										step < strength.level ? 'bg-foreground' : 'bg-accent'
-									)}
-								/>
-							))}
-						</div>
-						<output>
-							<span className="sr-only">Strength: </span>
-							<span className="capitalize">{strength.name}</span>
-						</output>
 					</div>
 					<div className="space-y-2">
 						<div className="flex justify-between">
@@ -141,9 +141,9 @@ const PassGen = () => {
 
 			<h2>How strong is it?</h2>
 			<p>
-				This password has <strong>{Math.floor(bits)} bits of entropy</strong>, which makes it{' '}
-				<strong>{strength.name}</strong>. If a site leaks its password database, this is how long one high-end graphics
-				card would need to guess it, on average:
+				This password has <strong>{bits.toFixed(1)} bits of entropy</strong>, which makes it <strong>{strength}</strong>
+				. Strong starts at {strongBits} bits. If a site leaks its password database, this is how long one high-end
+				graphics card would need to guess it, on average:
 			</p>
 			<Table>
 				<TableHeader>
@@ -193,6 +193,21 @@ const PassGen = () => {
 				<mo>(</mo>
 				<mi>N</mi>
 				<mo>)</mo>
+			</math>
+			<p>For the password above, that is:</p>
+			<math display="block">
+				<mn>{length}</mn>
+				<mo>⋅</mo>
+				<msub>
+					<mi>log</mi>
+					<mn>2</mn>
+				</msub>
+				<mo>(</mo>
+				<mn>{poolSize(types)}</mn>
+				<mo>)</mo>
+				<mo>=</mo>
+				<mn>{bits.toFixed(1)}</mn>
+				<mi className="ml-1">bits</mi>
 			</math>
 			<p>
 				An attacker finds it halfway through the combinations on average, so at <var>A</var> guesses per second the time{' '}

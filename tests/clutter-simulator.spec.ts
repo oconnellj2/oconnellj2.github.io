@@ -237,6 +237,40 @@ test('the symbols at the top lead to the worlds', async ({page}) => {
 	await expect(heading).toBeInViewport();
 });
 
+test('the figure stops below the header, which leaves on a phone on its side', async ({page}) => {
+	const edges = async () => {
+		const header = (await page.getByRole('banner').boundingBox())!;
+		const figure = (await worldFigure(page, 'Mars').boundingBox())!;
+		return [Math.round(header.y + header.height), Math.round(figure.y)];
+	};
+	for (const [width, height, bar] of [
+		[1280, 800, 56],
+		[390, 844, 56]
+	]) {
+		await page.setViewportSize({width, height});
+		await scrollToStep(page, 'What the surface alone returns');
+		await expect.poll(edges).toEqual([bar, bar]);
+	}
+	await page.setViewportSize({width: 740, height: 360});
+	await scrollToStep(page, 'What the surface alone returns');
+	await expect(page.getByRole('banner')).not.toBeInViewport();
+	await expect.poll(async () => (await edges())[1]).toBe(0);
+});
+
+test('the slider shows in the high contrast mode of Windows', async ({page}) => {
+	await page.emulateMedia({forcedColors: 'active', colorScheme: 'dark'});
+	const slider = page.getByRole('slider', {name: 'Layers'});
+	await slider.scrollIntoViewIfNeeded();
+	const {data, width, height} = PNG.sync.read(await slider.screenshot());
+	const isLight = Array.from({length: width * height}, (_, pixel) => data[pixel * 4] > 200);
+	// The knob alone is less than this. The line is as long as the slider.
+	const lineLength = Math.max(
+		...Array.from({length: height}, (_, y) => isLight.slice(y * width, (y + 1) * width).filter(Boolean).length)
+	);
+	expect(lineLength).toBeGreaterThan(width * 0.7);
+	expect(isLight.filter(Boolean).length).toBeGreaterThan(width + 300);
+});
+
 test('a click on the rail changes the figure gradually', async ({page}) => {
 	const rail = page.getByRole('navigation', {name: 'Mars, steps'});
 	await entranceEnds(page);

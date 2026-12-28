@@ -36,6 +36,11 @@ test('unchecked character types are left out', async ({page}) => {
 test('the strength reflects length and character types', async ({page}) => {
 	await page.getByRole('slider').press('Home');
 	await expect(page.getByRole('main')).toContainText(/51(\.\d+)? ?bits of entropy, which makes it weak/);
+	const box = page.getByRole('status').filter({hasText: 'Strength:'});
+	await expect(box).toHaveText(/weak. 13 characters would be strong/i);
+	for (let length = 8; length < 13; length++) await page.getByRole('slider').press('ArrowRight');
+	await expect(box).toHaveText(/^Strength: strong$/i);
+	await expect(page.locator('math').nth(1)).toHaveText(/13.*88.*84\.0 ?bits/);
 	await page.getByRole('slider').press('End');
 	await expect(page.getByRole('main')).toContainText(/bits of entropy, which makes it strong/);
 });

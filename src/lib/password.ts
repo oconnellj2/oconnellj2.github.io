@@ -25,6 +25,8 @@ const randomIndex = (size: number) => {
 
 const poolFor = (types: CharacterType[]) => types.map(type => characterSets[type]).join('');
 
+export const poolSize = (types: CharacterType[]) => poolFor(types).length;
+
 export const generatePassword = ({length, types}: PasswordOptions): string => {
 	const pool = poolFor(types);
 	const password = Array.from({length}, () => pool[randomIndex(pool.length)]);
@@ -32,19 +34,19 @@ export const generatePassword = ({length, types}: PasswordOptions): string => {
 	return hasEveryType ? password.join('') : generatePassword({length, types});
 };
 
-export const entropyBits = ({length, types}: PasswordOptions) => length * Math.log2(poolFor(types).length);
+export const entropyBits = ({length, types}: PasswordOptions) => length * Math.log2(poolSize(types));
+
+/** The shortest length that makes a strong password of these characters. */
+export const strongLength = (types: CharacterType[]) => Math.ceil(strongBits / Math.log2(poolSize(types)));
+
+/** From here on, a password is strong. */
+export const strongBits = 80;
 
 const strengths = [
 	{name: 'terrible', minimumBits: 0},
 	{name: 'weak', minimumBits: 40},
 	{name: 'average', minimumBits: 60},
-	{name: 'strong', minimumBits: 80}
+	{name: 'strong', minimumBits: strongBits}
 ];
 
-export const highestStrength = strengths.length;
-
-/** The name of the strength and its level, from 1 up to `highestStrength`. */
-export const strengthOf = (bits: number) => {
-	const level = strengths.filter(({minimumBits}) => bits >= minimumBits).length;
-	return {name: strengths[level - 1].name, level};
-};
+export const strengthOf = (bits: number) => strengths.findLast(({minimumBits}) => bits >= minimumBits)!.name;
