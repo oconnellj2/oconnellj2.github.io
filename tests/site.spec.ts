@@ -129,6 +129,19 @@ test('the search finds the sections of the Clutter Simulator page', async ({page
 	}
 });
 
+test('color tells the dos from the donts on the home page', async ({page}) => {
+	await page.goto('/');
+	const color = (label: string) =>
+		page
+			.getByText(label, {exact: true})
+			.first()
+			.evaluate(element => getComputedStyle(element).color.match(/\d+/g)!.map(Number));
+	const [doRed, doGreen] = await color('Do');
+	const [dontRed, dontGreen] = await color("Don't");
+	expect(doGreen).toBeGreaterThan(doRed + 50);
+	expect(dontRed).toBeGreaterThan(dontGreen + 50);
+});
+
 test('the header stays at the top while the page scrolls', async ({page}) => {
 	await page.goto('/pass-gen');
 	await expect(page.getByRole('heading', {level: 1})).toBeVisible();

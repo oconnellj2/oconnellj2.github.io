@@ -110,6 +110,9 @@ test('the card hides the password with the field', async ({page}) => {
 });
 
 test('only the folded stand is printed, and both of its codes scan', async ({page}) => {
+	// About the width of a sheet of paper. A phone that is resized later can stay zoomed in.
+	await page.setViewportSize({width: 800, height: 1000});
+	await page.reload();
 	await page.emulateMedia({colorScheme: 'dark'});
 	await page.getByLabel(/network name/i).fill('cafe');
 	await page.getByLabel('Network Password', {exact: true}).fill('hunter22');
@@ -120,8 +123,6 @@ test('only the folded stand is printed, and both of its codes scan', async ({pag
 	await expect(page.locator('body')).toHaveAttribute('data-printed');
 
 	await page.emulateMedia({media: 'print'});
-	// About the width of a sheet of paper.
-	await page.setViewportSize({width: 800, height: 1000});
 	await expect(page.getByRole('main')).toBeHidden();
 	const codes = page.locator('.print-sheet svg');
 	await expect(codes).toHaveCount(2);

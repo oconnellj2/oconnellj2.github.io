@@ -29,9 +29,9 @@
 	--color-capital: var(--capital);
 	--color-number: var(--number);
 	--color-special: var(--special);
-	--color-weak: var(--weak);
-	--color-good: var(--good);
-	--color-strong: var(--strong);
+	--color-negative: var(--negative);
+	--color-caution: var(--caution);
+	--color-positive: var(--positive);
 	--color-explained: var(--explained);
 	--color-unexplained: var(--unexplained);
 	--color-stage: #05070e;
@@ -62,9 +62,9 @@
 	--capital: #0e7490;
 	--number: #4338ca;
 	--special: #a21caf;
-	--weak: #b91c1c;
-	--good: #b45309;
-	--strong: #15803d;
+	--negative: #b91c1c;
+	--caution: #b45309;
+	--positive: #15803d;
 	/* Radar echoes that the surface explains, and those that it does not. */
 	--explained: #b84000;
 	--unexplained: #525252;
@@ -94,9 +94,9 @@
 	--capital: #22d3ee;
 	--number: #a5b4fc;
 	--special: #e879f9;
-	--weak: #f87171;
-	--good: #fbbf24;
-	--strong: #4ade80;
+	--negative: #f87171;
+	--caution: #fbbf24;
+	--positive: #4ade80;
 	--explained: #f99a45;
 	--unexplained: #d4d4d4;
 	--popover: #0d0d0d;

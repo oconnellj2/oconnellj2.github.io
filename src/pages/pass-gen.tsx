@@ -1,15 +1,15 @@
 import {useState} from 'react';
 import {cn} from 'cn';
-import {RefreshCw, ShieldAlert, ShieldCheck} from 'lucide-react';
+import {CaseSensitive, Dices, RefreshCw, ShieldAlert, ShieldCheck, Timer} from 'lucide-react';
 
 import {CopyButton} from '@/components/copy-button';
 import {ExternalLink} from '@/components/external-link';
 import {IconButton} from '@/components/icon-button';
+import {MethodSteps} from '@/components/method-steps';
 import {PageTitle} from '@/components/page-title';
 import {Card, CardContent} from '@/components/ui/card';
 import {Checkbox} from '@/components/ui/checkbox';
 import {Label} from '@/components/ui/label';
-import {Table, TableBody, TableCell, TableHead, TableHeader, TableRow} from '@/components/ui/table';
 import {averageCrackTime} from '@/lib/crack-time';
 import {
 	characterTypeOf,
@@ -30,11 +30,11 @@ const typeColors: Record<CharacterType, string> = {
 	symbols: 'text-special'
 };
 
-const strengthColors: Record<Strength, string> = {
-	terrible: 'text-weak',
-	weak: 'text-weak',
-	good: 'text-good',
-	strong: 'text-strong'
+const ratings: Record<Strength, {color: string; verdict: string}> = {
+	terrible: {color: 'text-negative', verdict: 'Terrible… bruhhh'},
+	weak: {color: 'text-negative', verdict: 'Weak… do better'},
+	good: {color: 'text-caution', verdict: 'Good, but… go longer'},
+	strong: {color: 'text-positive', verdict: 'Strong. Respect.'}
 };
 
 const optionalTypes: {type: CharacterType; label: string; sample: string}[] = [
@@ -46,9 +46,85 @@ const optionalTypes: {type: CharacterType; label: string; sample: string}[] = [
 // One RTX 4090 in hashcat 6.2.6: NTLM at 288.5 GH/s, and bcrypt at 184 kH/s with 32 iterations.
 // OWASP's minimum bcrypt work factor of 10 is 1,024 iterations, which is 32 times slower.
 const attacks = [
-	{storage: 'Badly (NTLM)', guessesPerSecond: 288.5e9, rate: '288.5 billion'},
-	{storage: 'Well (bcrypt, work factor 10)', guessesPerSecond: 184_000 / 32, rate: '5,750'}
+	{storage: 'If the site stored it badly', method: 'NTLM', guessesPerSecond: 288.5e9, rate: '288.5 billion'},
+	{storage: 'If the site stored it well', method: 'bcrypt', guessesPerSecond: 184_000 / 32, rate: '5,750'}
 ];
+
+const typeNames: Record<CharacterType, string> = {
+	lowercase: 'lowercase letters',
+	uppercase: 'capital letters',
+	numbers: 'numbers',
+	symbols: 'special characters'
+};
+
+/** The calculation, with the numbers of the password that is shown. */
+const mathSteps = ({length, types}: PasswordOptions) => {
+	const pool = poolSize(types);
+	const bits = entropyBits({length, types});
+
+	return [
+		{
+			icon: CaseSensitive,
+			title: 'Count the characters',
+			body: 'Each one is drawn at random, out of all the types that are checked.',
+			formula: (
+				<math display="block">
+					<mi>N</mi>
+					<mo>=</mo>
+					<mn>{pool}</mn>
+				</math>
+			),
+			numbers: types.map(type => `${poolSize([type])} ${typeNames[type]}`)
+		},
+		{
+			icon: Dices,
+			title: 'Work out the entropy',
+			body: 'Entropy measures how hard the password is to guess. Every character adds the same number of bits.',
+			formula: (
+				<math display="block">
+					<mi>E</mi>
+					<mo>=</mo>
+					<mi>L</mi>
+					<mo>⋅</mo>
+					<msub>
+						<mi>log</mi>
+						<mn>2</mn>
+					</msub>
+					<mo>(</mo>
+					<mi>N</mi>
+					<mo>)</mo>
+				</math>
+			),
+			numbers: [`L is the length, ${length}`, `${length} × ${(bits / length).toFixed(2)} = ${bits.toFixed(1)} bits`]
+		},
+		{
+			icon: Timer,
+			title: 'Time the attack',
+			body: 'An attacker finds it halfway through the combinations on average. Each extra bit doubles the time.',
+			formula: (
+				<math display="block">
+					<mi>T</mi>
+					<mo>=</mo>
+					<mfrac>
+						<msup>
+							<mn>2</mn>
+							<mrow>
+								<mi>E</mi>
+								<mo>−</mo>
+								<mn>1</mn>
+							</mrow>
+						</msup>
+						<mi>A</mi>
+					</mfrac>
+				</math>
+			),
+			numbers: [
+				'A is the number of guesses per second',
+				...attacks.map(({rate, guessesPerSecond}) => `${rate} takes ${averageCrackTime(bits, guessesPerSecond)}`)
+			]
+		}
+	];
+};
 
 const defaultOptions: PasswordOptions = {length: 16, types: ['lowercase', 'uppercase', 'numbers', 'symbols']};
 
@@ -78,7 +154,7 @@ const PassGen = () => {
 									</span>
 								))}
 							</code>
-							<output className={cn('flex items-center gap-1.5 text-sm', strengthColors[strength])}>
+							<output className={cn('flex items-center gap-1.5 text-sm', ratings[strength].color)}>
 								{isStrong ? (
 									<ShieldCheck aria-hidden="true" className="size-4 shrink-0" />
 								) : (
@@ -87,7 +163,6 @@ const PassGen = () => {
 								<span>
 									<span className="sr-only">Strength: </span>
 									<span className="inline-block capitalize">{strength}</span>
-									{!isStrong && '. Longer is stronger.'}
 								</span>
 							</output>
 						</div>
@@ -147,31 +222,28 @@ const PassGen = () => {
 			</Card>
 
 			<h2>How strong is it?</h2>
-			<p>
-				This password has <strong>{bits.toFixed(1)} bits of entropy</strong>, which makes it <strong>{strength}</strong>
-				. Strong starts at {strongBits} bits. If a site leaks its password database, this is how long one high-end
-				graphics card would need to guess it, on average:
-			</p>
-			<Table>
-				<TableHeader>
-					<TableRow>
-						<TableHead className="whitespace-normal">How the site stored it</TableHead>
-						<TableHead className="whitespace-normal">Guesses per second</TableHead>
-						<TableHead className="whitespace-normal">Time to crack</TableHead>
-					</TableRow>
-				</TableHeader>
-				<TableBody>
-					{attacks.map(({storage, guessesPerSecond, rate}) => (
-						<TableRow key={storage}>
-							<TableCell className="whitespace-normal">{storage}</TableCell>
-							<TableCell className="whitespace-normal">{rate}</TableCell>
-							<TableCell className="font-semibold whitespace-normal">
-								{averageCrackTime(bits, guessesPerSecond)}
-							</TableCell>
-						</TableRow>
+			<div className="overflow-hidden rounded-xl border bg-card">
+				<div className="space-y-2 p-6">
+					<p className={cn('text-2xl font-semibold sm:text-3xl', ratings[strength].color)}>
+						{ratings[strength].verdict}
+					</p>
+					<p>
+						<strong>{bits.toFixed(1)} bits of entropy</strong>. Strong starts at {strongBits}. If a site leaks its
+						password database, this is how long one high-end graphics card would need to guess it, on average.
+					</p>
+				</div>
+				<dl className="grid gap-px border-t bg-border sm:grid-cols-2">
+					{attacks.map(({storage, method, guessesPerSecond, rate}) => (
+						<div key={method} className="space-y-1 bg-card p-6">
+							<dt className="text-sm text-muted-foreground">{storage}</dt>
+							<dd className="text-xl font-semibold">{averageCrackTime(bits, guessesPerSecond)}</dd>
+							<dd className="font-mono text-xs leading-5 text-muted-foreground">
+								{method}, {rate} guesses per second
+							</dd>
+						</div>
 					))}
-				</TableBody>
-			</Table>
+				</dl>
+			</div>
 			<p className="text-sm text-muted-foreground">
 				Rates come from a{' '}
 				<ExternalLink href="https://gist.github.com/Chick3nman/32e662a5bb63bc4f51b847bb422222fd">
@@ -185,59 +257,10 @@ const PassGen = () => {
 			</p>
 
 			<h2>The math</h2>
+			<MethodSteps steps={mathSteps(options)} />
 			<p>
-				Entropy <var>E</var> depends on the length <var>L</var> and the number of possible characters <var>N</var>:
-			</p>
-			<math display="block">
-				<mi>E</mi>
-				<mo>=</mo>
-				<mi>L</mi>
-				<mo>⋅</mo>
-				<msub>
-					<mi>log</mi>
-					<mn>2</mn>
-				</msub>
-				<mo>(</mo>
-				<mi>N</mi>
-				<mo>)</mo>
-			</math>
-			<p>For the password above, that is:</p>
-			<math display="block">
-				<mn>{length}</mn>
-				<mo>⋅</mo>
-				<msub>
-					<mi>log</mi>
-					<mn>2</mn>
-				</msub>
-				<mo>(</mo>
-				<mn>{poolSize(types)}</mn>
-				<mo>)</mo>
-				<mo>=</mo>
-				<mn>{bits.toFixed(1)}</mn>
-				<mi className="ml-1">bits</mi>
-			</math>
-			<p>
-				An attacker finds it halfway through the combinations on average, so at <var>A</var> guesses per second the time{' '}
-				<var>T</var> is:
-			</p>
-			<math display="block">
-				<mi>T</mi>
-				<mo>=</mo>
-				<mfrac>
-					<msup>
-						<mn>2</mn>
-						<mrow>
-							<mi>E</mi>
-							<mo>−</mo>
-							<mn>1</mn>
-						</mrow>
-					</msup>
-					<mi>A</mi>
-				</mfrac>
-			</math>
-			<p>
-				Each extra bit doubles the time. This only holds for random passwords. Names, words and patterns fall to
-				dictionary attacks long before the math runs out.
+				This only holds for random passwords. Names, words and patterns fall to dictionary attacks long before the math
+				runs out.
 			</p>
 
 			<h2>What to do with it</h2>

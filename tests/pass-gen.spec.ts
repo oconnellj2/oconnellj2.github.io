@@ -35,16 +35,16 @@ test('unchecked character types are left out', async ({page}) => {
 
 test('the strength reflects length and character types', async ({page}) => {
 	await page.getByRole('slider').press('Home');
-	await expect(page.getByRole('main')).toContainText(/51(\.\d+)? ?bits of entropy, which makes it weak/);
+	await expect(page.getByRole('main')).toContainText(/Weak… do better\s*51\.7 bits of entropy/);
 	const box = page.getByRole('status').filter({hasText: 'Strength:'});
-	await expect(box).toHaveText(/weak. Longer is stronger/i);
+	await expect(box).toHaveText(/^Strength: weak$/i);
 	for (let length = 8; length < 15; length++) await page.getByRole('slider').press('ArrowRight');
 	await expect(box).toHaveText(/good/i);
 	await page.getByRole('slider').press('ArrowRight');
 	await expect(box).toHaveText(/^Strength: strong$/i);
-	await expect(page.locator('math').nth(1)).toHaveText(/16.*88.*103\.4 ?bits/);
+	await expect(page.getByText('16 × 6.46 = 103.4 bits')).toBeVisible();
 	await page.getByRole('slider').press('End');
-	await expect(page.getByRole('main')).toContainText(/bits of entropy, which makes it strong/);
+	await expect(page.getByRole('main')).toContainText(/Strong\. Respect\.\s*206\.7 bits of entropy/);
 });
 
 test('passwords do not depend on Math.random', async ({page}) => {
@@ -75,8 +75,10 @@ test('a new password can be generated and copied', async ({page, context, browse
 test('the time to crack matches the formula on the page', async ({page}) => {
 	// 8 characters from 88 is 51.7 bits: 2^50.7 guesses at 288.5 billion and at 5,750 per second.
 	await page.getByRole('slider').press('Home');
-	await expect(page.getByRole('row', {name: /ntlm/i})).toContainText('1.7 hours');
-	await expect(page.getByRole('row', {name: /bcrypt/i})).toContainText('9.9 thousand years');
+	await expect(page.getByRole('definition').filter({hasText: '1.7 hours'}).locator('..')).toContainText('NTLM');
+	await expect(page.getByRole('definition').filter({hasText: '9.9 thousand years'}).locator('..')).toContainText(
+		'bcrypt'
+	);
 });
 
 test('each character type has its own color', async ({page}) => {
