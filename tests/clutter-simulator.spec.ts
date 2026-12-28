@@ -322,6 +322,10 @@ test('wide windows and phones on their side show the steps beside the figure', a
 	] as const) {
 		await page.setViewportSize({width, height});
 		await expect.poll(railIsUpright).toBe(isBeside);
+		const railBox = (await rail.boundingBox())!;
+		const figureBox = (await worldFigure(page, 'Mars').boundingBox())!;
+		const isOverFigure = railBox.x >= figureBox.x && railBox.y < figureBox.y + figureBox.height - 1;
+		expect(isOverFigure).toBe(isBeside);
 		expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
 	}
 });

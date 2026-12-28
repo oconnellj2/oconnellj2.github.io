@@ -379,7 +379,7 @@ const WorldSection = ({world, index}: {world: World; index: number}) => (
 				))}
 			</dl>
 		</div>
-		<ScrollStage name={world.name} label={world.label} steps={world.steps}>
+		<ScrollStage name={world.name} label={world.label} steps={world.steps} isOnRadar>
 			<RadarScene world={world} views={world.steps} />
 		</ScrollStage>
 	</section>
