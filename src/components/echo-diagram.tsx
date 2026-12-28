@@ -61,7 +61,7 @@ export const EchoDiagram = () => (
 	<svg
 		viewBox="290 14 570 486"
 		aria-hidden="true"
-		className="absolute inset-0 size-full overflow-visible fill-none font-mono text-[22px] uppercase sm:text-[14px] short:text-[19px]"
+		className="absolute inset-0 size-full overflow-visible fill-none font-mono text-[22px] uppercase sm:text-[14px] beside:left-28 beside:w-[calc(100%-7rem)] short:text-[19px]"
 	>
 		<g className="stroke-foreground/10" strokeWidth={1}>
 			{Array.from({length: 41}, (_, index) => (index - 20) * 60 + 500).map(x => (

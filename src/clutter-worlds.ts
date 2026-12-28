@@ -45,7 +45,7 @@ export const worlds: World[] = [
 	{
 		id: 'mars',
 		name: 'Mars',
-		place: 'Martian polar ice cap',
+		place: 'North polar ice cap',
 		icon: MarsSymbol,
 		intro: 'A cross section of the ice cap at the north pole of Mars. The ground track reaches 87.4° N.',
 		radar: 'MRO / SHARAD',
@@ -89,7 +89,7 @@ export const worlds: World[] = [
 			{
 				short: 'Clutter',
 				title: 'A layer that is not there',
-				body: 'This short streak looks like something buried. It comes from the wall of a trough 38 km to the left of the track, whose echo arrives at the same time as one from deep in the ice.',
+				body: 'This short streak looks like something buried. It comes from the wall of a trough 38 km to the left of the track, whose echo arrives at the same time as one from deep in the ice.',
 				layer: 'combined',
 				area: {x: 0.204, y: 0.7, width: 0.36, height: 0.4},
 				target: {x: 0.204, y: 0.728, width: 0.05, height: 0.08, name: 'Trough wall to the side', verdict: 'explained'}

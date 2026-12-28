@@ -1,9 +1,10 @@
-import {useCallback, useEffect, useRef, useState, type ReactNode} from 'react';
+import {useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode} from 'react';
+import {cn} from 'cn';
 
 import {createFollower} from '@/lib/follower';
 
 export type Step = {
-	/** One word for the rail under the figure. */
+	/** One word for the rail along the figure. */
 	short: string;
 	title: string;
 	body: string;
@@ -112,27 +113,37 @@ const StepRail = ({
 	label,
 	steps,
 	current,
+	isOnRadar,
 	onPick
 }: {
 	label: string;
 	steps: Step[];
 	current: number;
+	isOnRadar: boolean;
 	onPick: (step: number) => void;
 }) => {
-	const progress = `var(--step) / ${steps.length - 1}`;
+	const line = {
+		'--ends': `${50 / steps.length}%`,
+		'--progress': `calc(var(--step) / ${steps.length - 1})`
+	} as CSSProperties;
 
 	return (
-		<nav aria-label={label} className="@container relative flex h-14 shrink-0 border-y font-mono text-xs">
+		<nav
+			aria-label={label}
+			className={cn(
+				'@container relative flex h-14 shrink-0 border-y font-mono text-xs beside:absolute beside:top-24 beside:bottom-10 beside:left-4 beside:h-auto beside:w-28 beside:flex-col beside:border-0',
+				// Radar images are dark in both themes.
+				isOnRadar &&
+					'beside:[--background:#05070e] beside:[--foreground:#fff] beside:[--muted-foreground:#a6a6a6] beside:[--ring:#fff]'
+			)}
+		>
 			<div
 				aria-hidden="true"
-				className="absolute top-4 h-px bg-foreground/30"
-				style={{insetInline: `${50 / steps.length}%`}}
+				className="absolute inset-x-(--ends) top-4 h-px bg-foreground/30 beside:inset-x-auto beside:inset-y-(--ends) beside:left-1.5 beside:h-auto beside:w-px"
+				style={line}
 			>
-				<div className="h-full origin-left bg-foreground" style={{transform: `scaleX(calc(${progress}))`}} />
-				<div
-					className="absolute -top-1 size-2.25 -translate-x-1/2 rotate-45 bg-foreground"
-					style={{left: `calc(${progress} * 100%)`}}
-				/>
+				<div className="size-full origin-top-left scale-x-(--progress) bg-foreground beside:scale-x-100 beside:scale-y-(--progress)" />
+				<div className="absolute -top-1 left-[calc(var(--progress)*100%)] size-2.25 -translate-x-1/2 rotate-45 bg-foreground beside:top-[calc(var(--progress)*100%)] beside:-left-1 beside:translate-x-0 beside:-translate-y-1/2" />
 			</div>
 			{steps.map(({short}, step) => (
 				<button
@@ -140,13 +151,16 @@ const StepRail = ({
 					type="button"
 					aria-current={step === current ? 'step' : undefined}
 					onClick={() => onPick(step)}
-					className="group relative grid flex-1 cursor-pointer justify-center pt-7 text-muted-foreground uppercase outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset aria-[current=step]:text-foreground @lg:flex @lg:gap-2"
+					className="group relative grid flex-1 cursor-pointer justify-center pt-7 text-muted-foreground uppercase outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset aria-[current=step]:text-foreground @lg:flex @lg:gap-2 beside:flex beside:items-center beside:justify-start beside:pt-0 beside:pl-5"
 				>
-					<span aria-hidden="true" className="absolute top-3 left-1/2 h-2.25 w-px bg-foreground/60" />
-					<span className="col-start-1 row-start-1 text-center transition-opacity group-aria-[current=step]:opacity-0 @lg:group-aria-[current=step]:opacity-100">
+					<span
+						aria-hidden="true"
+						className="absolute top-3 left-1/2 h-2.25 w-px bg-foreground/60 beside:top-1/2 beside:left-0.5 beside:h-px beside:w-2.25"
+					/>
+					<span className="col-start-1 row-start-1 text-center transition-opacity group-aria-[current=step]:opacity-0 @lg:group-aria-[current=step]:opacity-100 beside:bg-background/85 beside:px-1.5 beside:leading-5 beside:group-aria-[current=step]:opacity-100">
 						{twoDigits(step + 1)}
 					</span>{' '}
-					<span className="col-start-1 row-start-1 text-center opacity-0 transition-opacity group-aria-[current=step]:opacity-100 @lg:opacity-100">
+					<span className="col-start-1 row-start-1 text-center opacity-0 transition-opacity group-focus-visible:opacity-100 group-aria-[current=step]:opacity-100 @lg:opacity-100 beside:bg-background/85 beside:pr-1.5 beside:leading-5 beside:whitespace-nowrap beside:not-group-aria-[current=step]:not-group-hover:not-group-focus-visible:opacity-0">
 						{short}
 					</span>
 				</button>
@@ -160,40 +174,52 @@ export const ScrollStage = ({
 	name,
 	label,
 	steps,
+	isOnRadar = false,
 	children
 }: {
 	name: string;
 	label: string;
 	steps: Step[];
+	/** Whether the figure is a radar image, which is dark in both themes. */
+	isOnRadar?: boolean;
 	children: ReactNode;
 }) => {
 	const {stageRef, figureRef, listRef, current, scrollToStep} = useSteps();
 
 	return (
-		<div ref={stageRef} className="relative overflow-y-clip [--step:0] short:grid short:grid-cols-2">
+		<div
+			ref={stageRef}
+			className="relative overflow-y-clip [--step:0] beside:grid beside:grid-cols-[minmax(0,1fr)_minmax(17rem,30%)]"
+		>
 			<div
 				ref={figureRef}
-				className="sticky top-0 z-10 flex h-[60svh] flex-col bg-background after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-10 after:bg-linear-to-b after:from-background after:to-transparent short:h-svh short:after:hidden tiny:static tiny:h-72"
+				className="sticky top-0 z-10 flex h-[60svh] flex-col bg-background after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-10 after:bg-linear-to-b after:from-background after:to-transparent beside:h-svh beside:after:hidden tiny:static tiny:h-72"
 			>
 				<div role="img" aria-label={label} className="[container-type:size] relative flex-1 overflow-clip">
 					{children}
 				</div>
-				<StepRail label={`${name}, steps`} steps={steps} current={current} onPick={scrollToStep} />
+				<StepRail
+					label={`${name}, steps`}
+					steps={steps}
+					current={current}
+					isOnRadar={isOnRadar}
+					onPick={scrollToStep}
+				/>
 			</div>
-			<ol ref={listRef} className="mx-auto w-full max-w-4xl space-y-[20svh] px-4 short:space-y-0 short:px-8">
+			<ol ref={listRef} className="mx-auto w-full max-w-4xl space-y-[20svh] px-4 beside:space-y-0 beside:px-8">
 				{steps.map(({title, body, note}, step) => (
 					<li
 						key={title}
-						className="flex min-h-[40svh] scroll-mt-[60svh] items-center py-6 short:min-h-svh short:scroll-mt-0 tiny:scroll-mt-0"
+						className="flex min-h-[40svh] scroll-mt-[60svh] items-center py-6 beside:min-h-[70svh] beside:scroll-mt-0 beside:first:min-h-svh beside:last:min-h-svh tiny:scroll-mt-0"
 					>
-						<div className="grid w-full gap-x-12 gap-y-3 sm:grid-cols-2 short:grid-cols-1">
+						<div className="grid w-full gap-x-12 gap-y-3 sm:grid-cols-2 beside:grid-cols-1">
 							<h3 className="text-xl leading-tight font-semibold text-balance sm:text-3xl short:text-2xl">
 								<span aria-hidden="true" className="mb-2 block font-mono text-xs font-normal text-muted-foreground">
 									{twoDigits(step + 1)}
 								</span>
 								{title}
 							</h3>
-							<div className="space-y-3 leading-6 sm:pt-6 sm:text-lg sm:leading-7 short:pt-0 short:text-base short:leading-6">
+							<div className="space-y-3 leading-6 sm:pt-6 sm:text-lg sm:leading-7 beside:pt-0 short:text-base short:leading-6">
 								<p>{body}</p>
 								{note && <p className="border-l pl-3 text-sm leading-5 text-muted-foreground">{note}</p>}
 							</div>

@@ -7,7 +7,7 @@ import {projects} from '@/projects';
 const examples = [
 	{
 		topic: 'Code review',
-		slop: 'I ran your PR through AI. Here is what it said.',
+		slop: 'I ran your MR through AI. Here is what it said.',
 		attachment: '43 bullet points, mostly about naming',
 		better:
 			'One blocker: the retry loop never backs off, so a short outage turns into thousands of calls. The rest looks good.'

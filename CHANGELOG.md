@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.9.0 - 2026-12-28
+
+- The Clutter Simulator page shows the whole radar images to compare, with the ruler below them.
+- Each step of its method has its formula and numbers next to it, and the page says why the ground becomes triangles.
+- In wide windows, the timeline of the steps lies over the left side of the figure, which leaves more room for the radar images.
+- The word "Scroll" under the first image is gone. It looked like a button but did nothing.
+- The page no longer jumps by a line while a heading that wraps is typed.
+
+## 2.8.0 - 2026-12-28
+
+- In wide windows, the steps of the Clutter Simulator page scroll beside a figure as tall as the window, with an upright progress line.
+
 ## 2.7.0 - 2026-12-28
 
 - The combined radar images stay gray, and only the echoes that the surface explains turn orange. The blue of the others looked like a finding, but only meant "not explained".

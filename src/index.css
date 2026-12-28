@@ -4,7 +4,9 @@
 @import '@fontsource-variable/geist-mono';
 
 @custom-variant dark (&:is(.dark *));
-/* A phone on its side: too short to stack a figure on its text. */
+/* Room for a figure next to its text: a wide window, or a phone on its side. */
+@custom-variant beside (@media ((min-width: 1024px) and (min-aspect-ratio: 1)) or ((max-height: 500px) and (min-width: 600px)));
+/* A phone on its side. */
 @custom-variant short (@media (max-height: 500px) and (min-width: 600px));
 /* A page at 400% zoom: too small to keep a figure on screen. */
 @custom-variant tiny (@media (max-height: 400px) and (max-width: 599px));
