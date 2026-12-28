@@ -51,8 +51,8 @@ type MethodStep = {icon: LucideIcon; title: string; body: ReactNode; formula?: R
 const method: MethodStep[] = [
 	{
 		icon: Mountain,
-		title: 'Start with topography',
-		body: 'A digital terrain model gives the height of the ground. Mars has MOLA, the Moon has the laser altimeter LOLA, and Alaska has ArcticDEM, made from satellite images.',
+		title: 'Start with an elevation model',
+		body: 'A digital elevation model (DEM) is a grid of ground heights. Those of Mars and the Moon were measured from orbit by the laser altimeters MOLA and LOLA. That of Alaska, ArcticDEM, was worked out from overlapping satellite photos.',
 		numbers: ['463 m for each pixel of MOLA', '90 km of ground across the track', '800 m along it']
 	},
 	{
@@ -179,7 +179,7 @@ const limits = [
 	},
 	{
 		icon: MountainSnow,
-		title: 'Terrain models have gaps',
+		title: 'Elevation models have gaps',
 		body: 'MOLA heights are interpolated between orbits. Clutter from terrain that the model misses is not in the simulation.'
 	},
 	{
@@ -236,18 +236,22 @@ const CommandLink = ({children, ...props}: ComponentProps<'a'>) => (
 	</ExternalLink>
 );
 
-const Heading = ({kicker, title}: {kicker: string; title: string}) => (
+const Heading = ({kicker, title, id}: {kicker: string; title: string; id?: string}) => (
 	<div className="space-y-4">
 		<Kicker text={kicker} />
-		<h2 className="pt-0 text-3xl text-balance sm:text-5xl">
+		<h2
+			id={id}
+			tabIndex={id ? -1 : undefined}
+			className="scroll-mt-16 pt-0 text-3xl text-balance outline-none sm:text-5xl"
+		>
 			<TypedText text={title} />
 		</h2>
 	</div>
 );
 
-const Section = ({kicker, title, children}: {kicker: string; title: string; children: ReactNode}) => (
+const Section = ({kicker, title, id, children}: {kicker: string; title: string; id?: string; children: ReactNode}) => (
 	<section className="space-y-6 py-14 sm:py-20">
-		<Heading kicker={kicker} title={title} />
+		<Heading kicker={kicker} title={title} id={id} />
 		{children}
 	</section>
 );
@@ -284,7 +288,16 @@ const HeroImage = () => {
 	);
 };
 
-/** Leads to the three worlds. The heading takes the focus, so that a keyboard or a screen reader goes on from there. */
+/** The heading takes the focus, so that a keyboard or a screen reader goes on from there. */
+const goToHeading = (id: string) => {
+	const heading = document.getElementById(id)!;
+	heading.focus({preventScroll: true});
+	heading.scrollIntoView({
+		behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
+	});
+};
+
+/** Leads to the three worlds. */
 const WorldLinks = () => (
 	<nav
 		aria-label="Worlds"
@@ -294,13 +307,7 @@ const WorldLinks = () => (
 			<button
 				key={id}
 				type="button"
-				onClick={() => {
-					const heading = document.getElementById(id)!;
-					heading.focus({preventScroll: true});
-					heading.scrollIntoView({
-						behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
-					});
-				}}
+				onClick={() => goToHeading(id)}
 				className="group flex min-h-11 cursor-pointer items-center gap-2 rounded-md text-muted-foreground uppercase transition-colors outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
 			>
 				<Icon className="size-5 text-foreground transition-transform group-hover:scale-110" />
@@ -329,18 +336,22 @@ const Hero = () => (
 			</div>
 		</div>
 		<HeroImage />
-		<div className="mx-auto flex max-w-4xl items-end justify-between gap-4 px-4 py-4 font-mono text-xs uppercase">
+		<div className="mx-auto flex max-w-4xl flex-col justify-between gap-x-4 gap-y-6 px-4 py-4 font-mono text-xs uppercase sm:flex-row sm:items-end">
 			<dl className="grid flex-1 grid-cols-2 gap-x-4 gap-y-3 sm:flex sm:gap-x-12">
 				{heroSpecs.map(({name, value}) => (
-					<div key={name} className="sm:flex sm:gap-2">
+					<div key={name}>
 						<dt className="text-muted-foreground">{name}</dt>
-						<dd className="normal-case">{value}</dd>
+						<dd className="whitespace-nowrap normal-case">{value}</dd>
 					</div>
 				))}
 			</dl>
-			<p aria-hidden="true" className="hidden items-center gap-2 sm:flex">
-				Scroll <ArrowDown className="size-3.5" />
-			</p>
+			<button
+				type="button"
+				onClick={() => goToHeading('method')}
+				className="-my-3 flex min-h-11 shrink-0 cursor-pointer items-center gap-2 rounded-md uppercase underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
+			>
+				How it works <ArrowDown className="size-3.5" aria-hidden="true" />
+			</button>
 		</div>
 	</div>
 );
@@ -398,9 +409,9 @@ const ClutterSimulator = () => (
 		<Section kicker="The problem" title="An echo does not say where it came from">
 			<div className="max-w-2xl space-y-4 text-lg text-pretty">
 				<p>
-					A sounding radar looks for layers below the ground. It measures how long an echo takes, but not which
-					direction it came from. A slope to the side can echo at the same time as a buried layer, and look just like
-					it. That is surface clutter.
+					A subsurface sounding radar looks for layers below the ground. It measures how long an echo takes, but not
+					which direction it came from. A slope to the side can echo at the same time as a buried layer, and look just
+					like it. That is surface clutter.
 				</p>
 				<p>
 					Those layers are worth getting right. Ice on Mars records its past climate, and buried lava on the Moon
@@ -467,7 +478,7 @@ const ClutterSimulator = () => (
 			</section>
 		</div>
 
-		<Section kicker="The method" title="How it works">
+		<Section kicker="The method" title="How it works" id="method">
 			<p className="max-w-2xl text-lg text-pretty">
 				The numbers are those of SHARAD observation <code className="bg-transparent p-0">{mars.observation}</code>, the
 				ice cap above.
@@ -586,11 +597,11 @@ const ClutterSimulator = () => (
 			<div className="space-y-2 border-t pt-6 text-sm leading-6 text-muted-foreground">
 				<h3 className="font-semibold text-foreground">Credits</h3>
 				<p>
-					This simulator is the latest of several iterations. MultiSim, by Michael Christoffersen, and UTSIM came first.
-					James O'Connell wrote clutter-simulator in 2019, and Michael Christoffersen wrote{' '}
+					This simulator is the latest of several iterations. MultiSim/UTSIM, by Michael Christoffersen came first.
+					James O'Connell and Michael Christoffersen developed{' '}
 					<ExternalLink href="https://github.com/lpl-tapir/simc">simc</ExternalLink> in 2020. Roberto Aguilar, Brandon
-					S. Tober and the TAPIR lab at the University of Arizona have extended it since. The current version brings
-					these lines of work together.
+					S. Tober and the TAPIR lab at the University of Arizona have extended it since. This version brings these
+					lines of work together.
 				</p>
 				<p>
 					Data: SHARAD and MOLA teams through the PDS, Kaguya LRS team through JAXA's DARTS, LOLA team, IceBridge ARES

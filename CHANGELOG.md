@@ -4,6 +4,7 @@
 
 - The Clutter Simulator page shows the whole radar images to compare, with the ruler below them.
 - Each step of its method has its formula and numbers next to it, and the page says why the ground becomes triangles.
+- A button under the first image leads to how it works. It replaces the word "Scroll", which did nothing and was hidden from screen readers.
 - The page no longer jumps by a line while a heading that wraps is typed.
 
 ## 2.8.0 - 2026-12-28
