@@ -45,7 +45,7 @@ export const worlds: World[] = [
 	{
 		id: 'mars',
 		name: 'Mars',
-		place: 'Martian polar ice cap',
+		place: 'North polar ice cap',
 		icon: MarsSymbol,
 		intro: 'A cross section of the ice cap at the north pole of Mars. The ground track reaches 87.4° N.',
 		radar: 'MRO / SHARAD',
