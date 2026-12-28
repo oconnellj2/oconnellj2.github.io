@@ -13,7 +13,8 @@ import {
 	MountainSnow,
 	ScanSearch,
 	Timer,
-	Triangle
+	Triangle,
+	type LucideIcon
 } from 'lucide-react';
 
 import {worlds, type World} from '@/clutter-worlds';
@@ -45,34 +46,119 @@ const heroSpecs = [
 	{name: 'Altitude', value: '318.7 km'}
 ];
 
-const method = [
+type MethodStep = {icon: LucideIcon; title: string; body: ReactNode; formula?: ReactNode; numbers: string[]};
+
+const method: MethodStep[] = [
 	{
 		icon: Mountain,
 		title: 'Start with topography',
-		body: 'A digital terrain model gives the height of the ground. Mars has MOLA, the Moon has the laser altimeter LOLA, and Alaska has ArcticDEM, made from satellite images.'
+		body: 'A digital terrain model gives the height of the ground. Mars has MOLA, the Moon has the laser altimeter LOLA, and Alaska has ArcticDEM, made from satellite images.',
+		numbers: ['463 m for each pixel of MOLA', '90 km of ground across the track', '800 m along it']
 	},
 	{
 		icon: Triangle,
 		title: 'Build triangular facets',
-		body: 'At every position along the track, the terrain in range becomes a grid of triangular facets.'
+		body: 'At every position along the track, that ground becomes a grid of triangles. Three points always lie on one flat plane, so a triangle has exactly one area and one tilt. Four points on real terrain rarely do. With enough small triangles, simple geometry follows any slope.',
+		formula: (
+			<math display="block">
+				<mi>A</mi>
+				<mo>=</mo>
+				<mfrac>
+					<mn>1</mn>
+					<mn>2</mn>
+				</mfrac>
+				<mrow className="ml-1">
+					<mo>|</mo>
+					<mi>u</mi>
+					<mo>×</mo>
+					<mi>v</mi>
+					<mo>|</mo>
+				</mrow>
+			</math>
+		),
+		numbers: ['u and v are two sides of a facet', '30 × 200 m cells, each cut in two', '24,000 facets for each column']
 	},
 	{
 		icon: Timer,
 		title: 'Time each facet',
-		body: 'Each facet returns one echo. Its two-way travel time is the way to the facet and back at the speed of light.'
+		body: 'Each facet returns one echo. Its two-way travel time is the way to the facet and back at the speed of light.',
+		formula: (
+			<math display="block">
+				<mi>t</mi>
+				<mo>=</mo>
+				<mfrac>
+					<mrow>
+						<mn>2</mn>
+						<mi>r</mi>
+					</mrow>
+					<mi>c</mi>
+				</mfrac>
+			</math>
+		),
+		numbers: ['r is the distance to the facet', 'c is the speed of light', '318 km away takes 2.12 ms']
+	},
+	{
+		icon: Contrast,
+		title: 'Estimate its power',
+		body: (
+			<>
+				A large facet that faces the radar returns the most. Power falls quickly with distance. After{' '}
+				<ExternalLink href="https://doi.org/10.1109/LGRS.2016.2581799">Choudhary, Holt and Kempf (2016)</ExternalLink>.
+			</>
+		),
+		formula: (
+			<math display="block">
+				<mi>P</mi>
+				<mo>=</mo>
+				<mfrac>
+					<msup>
+						<mrow>
+							<mo>(</mo>
+							<mi>A</mi>
+							<mo>⋅</mo>
+							<mi>cos</mi>
+							<mi>θ</mi>
+							<mo>)</mo>
+						</mrow>
+						<mn>2</mn>
+					</msup>
+					<msup>
+						<mi>r</mi>
+						<mn>4</mn>
+					</msup>
+				</mfrac>
+			</math>
+		),
+		numbers: ['θ is the angle between the facet and the radar', 'Twice as far away, 16 times weaker']
 	},
 	{
 		icon: ChartColumn,
 		title: 'Sum by travel time',
-		body: 'The power of all echoes is added up by travel time. That makes one column of the simulated radargram, or cluttergram.'
+		body: 'The power of all echoes that arrive in the same time sample is added up. That makes one column of the simulated radargram, or cluttergram.',
+		formula: (
+			<math display="block">
+				<msub>
+					<mi>S</mi>
+					<mi>k</mi>
+				</msub>
+				<mo>=</mo>
+				<msub>
+					<mo>∑</mo>
+					<mrow>
+						<mi>t</mi>
+						<mo>∈</mo>
+						<mi>k</mi>
+					</mrow>
+				</msub>
+				<mi>P</mi>
+			</math>
+		),
+		numbers: [
+			'37.5 ns for each sample k, or 5.6 m of distance',
+			'3,600 samples in each column',
+			'4,719 columns along the track'
+		]
 	}
-];
-
-const numbers = [
-	{value: '24,000', meaning: 'triangular facets for each column'},
-	{value: '4,719', meaning: 'columns along the whole track'},
-	{value: '37.5', unit: 'ns', meaning: 'of travel time for each sample'},
-	{value: '0.976', meaning: "median correlation with the simulation in NASA's archive"}
 ];
 
 const limits = [
@@ -382,72 +468,36 @@ const ClutterSimulator = () => (
 		</div>
 
 		<Section kicker="The method" title="How it works">
-			<ol className="grid gap-px overflow-hidden rounded-xl border bg-border sm:grid-cols-2">
-				{method.map(({icon: Icon, title, body}, index) => (
-					<li key={title} className="space-y-3 bg-card p-6">
-						<div
-							aria-hidden="true"
-							className="flex items-center justify-between font-mono text-xs text-muted-foreground"
-						>
-							<Icon className="size-6 text-foreground" strokeWidth={1.5} />0{index + 1}
+			<p className="max-w-2xl text-lg text-pretty">
+				The numbers are those of SHARAD observation <code className="bg-transparent p-0">{mars.observation}</code>, the
+				ice cap above.
+			</p>
+			<ol className="divide-y overflow-hidden rounded-xl border bg-card">
+				{method.map(({icon: Icon, title, body, formula, numbers}, index) => (
+					<li key={title} className="grid sm:grid-cols-[3fr_2fr]">
+						<div className="flex gap-4 p-6">
+							<Icon className="mt-0.5 size-6 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+							<div className="space-y-2">
+								<h3 className="text-lg font-semibold">
+									<span aria-hidden="true" className="mr-2 font-mono text-xs font-normal text-muted-foreground">
+										0{index + 1}
+									</span>
+									{title}
+								</h3>
+								<p className="text-pretty text-muted-foreground">{body}</p>
+							</div>
 						</div>
-						<h3 className="text-lg font-semibold">{title}</h3>
-						<p className="text-muted-foreground">{body}</p>
+						<div className="flex flex-col justify-center gap-4 border-t bg-muted/40 p-6 sm:border-t-0 sm:border-l">
+							{formula && <div className="text-2xl [&>math]:mx-0 [&>math]:w-fit">{formula}</div>}
+							<ul className="list-none space-y-1 pl-0 font-mono text-xs leading-5 text-muted-foreground">
+								{numbers.map(number => (
+									<li key={number}>{number}</li>
+								))}
+							</ul>
+						</div>
 					</li>
 				))}
 			</ol>
-			<div className="grid items-center gap-6 rounded-xl border bg-card p-6 sm:grid-cols-2 sm:p-8">
-				<math display="block" className="text-3xl">
-					<mi>P</mi>
-					<mo>=</mo>
-					<mfrac>
-						<msup>
-							<mrow>
-								<mo>(</mo>
-								<mi>A</mi>
-								<mo>⋅</mo>
-								<mi>cos</mi>
-								<mi>θ</mi>
-								<mo>)</mo>
-							</mrow>
-							<mn>2</mn>
-						</msup>
-						<msup>
-							<mi>r</mi>
-							<mn>4</mn>
-						</msup>
-					</mfrac>
-				</math>
-				<div className="space-y-2">
-					<p>
-						The power <var>P</var> of an echo grows with the area <var>A</var> of its facet. It shrinks with the angle
-						of incidence <var>θ</var>, and with the distance <var>r</var>.
-					</p>
-					<p className="text-sm text-muted-foreground">
-						After{' '}
-						<ExternalLink href="https://doi.org/10.1109/LGRS.2016.2581799">
-							Choudhary, Holt and Kempf (2016)
-						</ExternalLink>
-						.
-					</p>
-				</div>
-			</div>
-			<div className="space-y-4">
-				<h3 className="text-lg font-semibold">
-					SHARAD observation <code className="bg-transparent p-0">{mars.observation}</code>
-				</h3>
-				<dl className="grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4">
-					{numbers.map(({value, unit, meaning}) => (
-						<div key={value} className="flex flex-col-reverse justify-end gap-1 border-l pl-4">
-							<dt className="text-sm leading-5 text-muted-foreground">{meaning}</dt>
-							<dd className="font-mono text-2xl leading-none tracking-tight sm:text-4xl">
-								<Ticker value={value} />
-								{unit && ` ${unit}`}
-							</dd>
-						</div>
-					))}
-				</dl>
-			</div>
 		</Section>
 
 		<Section kicker="The limits" title="How far to trust it">

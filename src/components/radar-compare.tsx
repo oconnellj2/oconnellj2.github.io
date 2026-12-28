@@ -86,9 +86,11 @@ export const RadarCompare = () => {
 			<div
 				role="img"
 				aria-label={world.label}
-				className="[container-type:size] relative h-[55svh] overflow-clip border-y sm:aspect-8/3 sm:h-auto sm:max-h-[60svh] sm:w-full"
+				className="mx-auto w-full max-w-[calc(70svh*8/3)] overflow-clip border-y pb-7"
 			>
-				<RadarScene key={world.id} world={world} views={views} />
+				<div className="[container-type:size] relative aspect-8/3">
+					<RadarScene key={world.id} world={world} views={views} isWhole />
+				</div>
 			</div>
 			<div className="mx-auto max-w-4xl px-4 pt-4">
 				<label htmlFor="layers" className="sr-only">

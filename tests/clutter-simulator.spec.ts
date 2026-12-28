@@ -160,6 +160,28 @@ test('choosing a world changes the images to compare', async ({page}) => {
 		.toHaveLength(3);
 });
 
+test('the figure to compare shows the whole images', async ({page}) => {
+	for (const size of [null, {width: 1600, height: 700}, {width: 390, height: 844}]) {
+		if (size) await page.setViewportSize(size);
+		await compareFigure(page).scrollIntoViewIfNeeded();
+		await expect
+			.poll(() =>
+				compareFigure(page).evaluate(figure => {
+					const image = figure.querySelector('img')!.getBoundingClientRect();
+					const frame = figure.getBoundingClientRect();
+					const cut = [
+						frame.left - image.left,
+						frame.top - image.top,
+						image.right - frame.right,
+						image.bottom - frame.bottom
+					];
+					return Math.max(...cut) < 1.5 && image.width > frame.width - 1.5;
+				})
+			)
+			.toBe(true);
+	}
+});
+
 test('typed commands and rolling numbers end up complete', async ({page}) => {
 	const terminal = page.locator('pre');
 	await terminal.scrollIntoViewIfNeeded();
