@@ -5,31 +5,42 @@
  *
  *     node scripts/preview-images.ts
  */
-import {mkdir} from 'node:fs/promises';
+import {mkdir, readFile} from 'node:fs/promises';
 
 import {chromium, type Page} from '@playwright/test';
 
-import {projectPages, type SitePage} from '../src/site-pages.ts';
+import {qrShape} from '../src/lib/qr-shape.ts';
+import {projectPages, siteUrl, type SitePage} from '../src/site-pages.ts';
 
 const localSite = 'http://localhost:4173';
+
+const radarImage = async (layer: string) =>
+	`data:image/avif;base64,${await readFile(`src/assets/clutter/mars-${layer}-2400.avif`, 'base64')}`;
 
 /** The part of each page to show, as HTML, and where it goes on the card. */
 const pictures: Record<keyof typeof projectPages, {html: (page: Page) => Promise<string>; style: string}> = {
 	clutterSimulator: {
-		html: async page => {
-			const image = page.getByRole('img', {name: /north polar ice cap/i}).first();
-			const source = await image.evaluate((element: HTMLImageElement) => element.currentSrc);
-			return `<img src="${source}" style="width: 100%; height: 100%; object-fit: cover; object-position: 32% 8%">`;
+		html: async () => {
+			const [recorded, simulated] = await Promise.all(['recorded', 'simulated'].map(radarImage));
+			const half =
+				'position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 32% 8%';
+			const label = "position: absolute; bottom: 20px; font: 500 24px 'Geist Mono Variable'";
+			return `
+				<img src="${recorded}" style="${half}">
+				<img src="${simulated}" style="${half}; clip-path: inset(0 0 0 50%)">
+				<div style="position: absolute; left: 50%; top: 0; bottom: 0; width: 3px; background: #fff"></div>
+				<span style="${label}; left: 90px">Radargram</span>
+				<span style="${label}; left: calc(50% + 30px)">Clutter Sim</span>`;
 		},
 		style: 'inset: 330px 0 0 0'
 	},
 	qrFi: {
-		html: async page => {
-			await page.getByLabel('Network Name (SSID)').fill('guests');
-			await page.getByLabel('Network Password').fill('read it before you send it');
-			return page.getByRole('img', {name: /qr code/i}).evaluate(element => element.outerHTML);
+		html: async () => {
+			// Scanning the picture opens the page that it advertises.
+			const {path, size} = qrShape(`${siteUrl}${projectPages.qrFi.path}`, 'dots');
+			return `<svg viewBox="0 0 ${size} ${size}" fill="#fff"><path d="${path}" fill-rule="evenodd"/></svg>`;
 		},
-		style: 'right: 62px; top: 62px; width: 288px; zoom: 1.45'
+		style: 'right: 40px; top: 65px; width: 500px'
 	},
 	passGen: {
 		html: async page => page.getByRole('main').locator('code').first().innerHTML(),

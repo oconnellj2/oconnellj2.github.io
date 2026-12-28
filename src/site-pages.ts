@@ -29,10 +29,11 @@ export const projectPages = {
 	clutterSimulator: {
 		path: '/clutter-simulator',
 		title: 'Clutter Simulator',
-		description: 'See which radar echoes the surface explains, on Mars, the Moon and Earth.',
+		description:
+			'Simulates radar echoes of the surface, to allow researchers to better interpret subsurface sounding terrain.',
 		preview: {
 			image: '/previews/clutter-simulator.jpg',
-			alt: 'Clutter Simulator, above a radar image of the north polar ice cap of Mars'
+			alt: 'Clutter Simulator, above the north polar ice cap of Mars, half as a radargram and half as a simulation of its surface'
 		}
 	},
 	qrFi: {

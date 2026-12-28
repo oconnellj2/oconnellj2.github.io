@@ -6,7 +6,7 @@
 - Zip Viz appears before its map has loaded, and its zip codes are a third smaller to download.
 - The arrow keys move the zoomed map.
 - Screen readers announce a new password and a change of its strength.
-- Each project has its own link preview image.
+- Each project has its own link preview image, and Clutter Simulator says what it is for.
 - Search engines get a sitemap.
 - Each browser is tested in its own job, and the live site is tested after every deploy.
 

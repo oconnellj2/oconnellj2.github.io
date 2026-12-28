@@ -233,7 +233,8 @@ const Hero = () => (
 			</h1>
 			<div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
 				<p className="max-w-xl text-lg text-balance sm:text-xl">
-					See which radar echoes come from the surface, and which may come from below the ground.
+					On radar, a hillside can look like a buried layer. This simulates the echoes of the surface alone, to show
+					which ones to doubt.
 				</p>
 				<CommandLink href={repository}>
 					<GithubIcon />
