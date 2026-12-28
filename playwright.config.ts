@@ -18,7 +18,8 @@ export default defineConfig({
 	webServer: liveURL
 		? undefined
 		: {
-				command: 'npm run build && npm run preview -- --port 4173 --strictPort',
+				// The workflow tests the same files that it publishes, so it builds them only once.
+				command: `${process.env.CI ? '' : 'npm run build && '}npm run preview -- --port 4173 --strictPort`,
 				url: 'http://localhost:4173',
 				reuseExistingServer: false
 			}
