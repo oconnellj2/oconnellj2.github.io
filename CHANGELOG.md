@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.6.0 - 2026-12-28
+
+- A page that cannot be downloaded says so and offers to reload. Before, the whole site went blank.
+- Zip Viz appears before its map has loaded, and its zip codes are a third smaller to download.
+- The arrow keys move the zoomed map.
+- Screen readers announce a new password and a change of its strength.
+- Each project has its own link preview image.
+- Search engines get a sitemap.
+- Each browser is tested in its own job, and the live site is tested after every deploy.
+
 ## 2.5.1 - 2026-12-16
 
 - The Clutter Simulator page says why buried layers matter, and its diagram names nadir and off-nadir.

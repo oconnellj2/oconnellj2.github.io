@@ -1,6 +1,7 @@
 import {Suspense, useEffect, useRef} from 'react';
 import {Route, Routes, useLocation} from 'react-router';
 
+import {PageErrorBoundary} from '@/components/page-error';
 import {SiteFooter} from '@/components/site-footer';
 import {SiteHeader} from '@/components/site-header';
 import Home from '@/pages/home';
@@ -33,17 +34,19 @@ const App = () => {
 			</button>
 			<SiteHeader />
 			<main ref={mainRef} tabIndex={-1} className="flex-1 py-8 leading-7 outline-none">
-				<Suspense key={pathname} fallback={<output>Loading…</output>}>
-					<div className="animate-in space-y-4 duration-500 fade-in slide-in-from-bottom-2">
-						<Routes>
-							<Route path="/" element={<Home />} />
-							{projects.map(({path, Page}) => (
-								<Route key={path} path={path} element={<Page />} />
-							))}
-							<Route path="*" element={<NotFound />} />
-						</Routes>
-					</div>
-				</Suspense>
+				<PageErrorBoundary key={pathname}>
+					<Suspense fallback={<output>Loading…</output>}>
+						<div className="animate-in space-y-4 duration-500 fade-in slide-in-from-bottom-2">
+							<Routes>
+								<Route path="/" element={<Home />} />
+								{projects.map(({path, Page}) => (
+									<Route key={path} path={path} element={<Page />} />
+								))}
+								<Route path="*" element={<NotFound />} />
+							</Routes>
+						</div>
+					</Suspense>
+				</PageErrorBoundary>
 			</main>
 			<SiteFooter />
 		</div>

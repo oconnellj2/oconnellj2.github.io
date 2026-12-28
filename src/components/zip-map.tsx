@@ -3,9 +3,9 @@ import {Minus, Plus, RotateCcw} from 'lucide-react';
 
 import {IconButton} from '@/components/icon-button';
 import {createZipMap} from '@/lib/zip-map-canvas';
-import type {ZipPoint} from '@/lib/zipcodes';
+import {zipPointsStartingWith} from '@/lib/zipcodes';
 
-export const ZipMap = ({matches, onPick}: {matches: ZipPoint[]; onPick: (zipcode: string) => void}) => {
+const ZipMap = ({search, onPick}: {search: string; onPick: (zipcode: string) => void}) => {
 	const canvasRef = useRef<HTMLCanvasElement>(null);
 	const mapRef = useRef<ReturnType<typeof createZipMap>>(null);
 	const [zoomLevel, setZoomLevel] = useState(1);
@@ -17,21 +17,25 @@ export const ZipMap = ({matches, onPick}: {matches: ZipPoint[]; onPick: (zipcode
 	}, [onPick]);
 
 	useEffect(() => {
-		mapRef.current?.showMatches(matches);
-	}, [matches]);
+		mapRef.current?.showMatches(zipPointsStartingWith(search));
+	}, [search]);
 
 	return (
 		<div className="space-y-2">
 			<canvas
 				ref={canvasRef}
-				role="img"
+				// oxlint-disable-next-line jsx-a11y/no-interactive-element-to-noninteractive-role -- screen readers pass the arrow keys on to an application
+				role="application"
 				aria-label="Map of the United States with a dot for each zip code"
-				className="aspect-975/610 w-full cursor-grab rounded-xl border bg-background text-foreground select-none active:cursor-grabbing"
+				aria-describedby="map-help"
+				tabIndex={0}
+				className="aspect-975/610 w-full cursor-grab rounded-xl border bg-background text-foreground outline-none select-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 active:cursor-grabbing"
 			/>
 			<div className="flex items-center justify-between gap-4">
-				<p className="text-sm text-muted-foreground">
+				<p id="map-help" className="text-sm text-muted-foreground">
 					<span className="pointer-coarse:hidden">
-						Click a dot for its zip code. Hold Ctrl and scroll to zoom, then drag to move around.
+						Click a dot for its zip code. Hold Ctrl and scroll to zoom, then drag or press the arrow keys to move
+						around.
 					</span>
 					<span className="hidden pointer-coarse:inline">
 						Tap a dot for its zip code. Pinch to zoom, then drag to move around.
@@ -55,3 +59,5 @@ export const ZipMap = ({matches, onPick}: {matches: ZipPoint[]; onPick: (zipcode
 		</div>
 	);
 };
+
+export default ZipMap;

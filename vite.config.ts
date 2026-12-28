@@ -4,7 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import {defineConfig, type Plugin} from 'vite';
 
-import {homePage, notFoundPage, projectPages, siteUrl, type SitePage} from './src/site-pages';
+import {homePage, notFoundPage, projectPages, siteUrl, type SitePage} from './src/site-pages.ts';
 
 const contentSecurityPolicy = [
 	"default-src 'none'",
@@ -31,7 +31,7 @@ const contentSecurityPolicyMeta: Plugin = {
 	]
 };
 
-const withDetails = (html: string, {path, title, description}: SitePage) =>
+const withDetails = (html: string, {path, title, description, preview}: SitePage) =>
 	html.replace(
 		'<!--page-details-->',
 		`<title>${title}</title>
@@ -41,10 +41,10 @@ const withDetails = (html: string, {path, title, description}: SitePage) =>
 		<meta property="og:url" content="${siteUrl}${path}" />
 		<meta property="og:title" content="${title}" />
 		<meta property="og:description" content="${description}" />
-		<meta property="og:image" content="${siteUrl}/preview.png" />
+		<meta property="og:image" content="${siteUrl}${preview.image}" />
 		<meta property="og:image:width" content="1200" />
 		<meta property="og:image:height" content="630" />
-		<meta property="og:image:alt" content="A terminal prompt that reads: Read it before you send it" />
+		<meta property="og:image:alt" content="${preview.alt}" />
 		<meta name="twitter:card" content="summary_large_image" />`
 	);
 
@@ -67,9 +67,32 @@ const pageFiles: Plugin = {
 	}
 };
 
+const searchEngineFiles: Plugin = {
+	name: 'search-engine-files',
+	generateBundle() {
+		const addresses = [homePage, ...Object.values(projectPages)].map(
+			({path}) => `<url><loc>${siteUrl}${path}</loc></url>`
+		);
+		this.emitFile({
+			type: 'asset',
+			fileName: 'sitemap.xml',
+			source: `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${addresses.join('\n')}
+</urlset>
+`
+		});
+		this.emitFile({
+			type: 'asset',
+			fileName: 'robots.txt',
+			source: `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}/sitemap.xml\n`
+		});
+	}
+};
+
 export default defineConfig({
-	plugins: [react(), tailwindcss(), contentSecurityPolicyMeta, pageFiles],
+	plugins: [react(), tailwindcss(), contentSecurityPolicyMeta, pageFiles, searchEngineFiles],
 	resolve: {alias: {'@': fileURLToPath(new URL('./src', import.meta.url))}},
-	// The zip code data is a lazy chunk of about 1.7 MB.
-	build: {chunkSizeWarningLimit: 1800}
+	// The zip code data is a lazy chunk of about 1.1 MB.
+	build: {chunkSizeWarningLimit: 1200}
 });

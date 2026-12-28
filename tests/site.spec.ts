@@ -175,22 +175,48 @@ test('old addresses with a hash still work', async ({page}) => {
 	expect(new URL(page.url()).pathname).toBe('/pass-gen');
 });
 
-test('each page has its own link preview', async ({request, baseURL}) => {
-	for (const [path, title] of [
-		['/', "James O'Connell"],
-		['/clutter-simulator', 'Clutter Simulator'],
-		['/qr-fi', 'QR-FI'],
-		['/pass-gen', 'Password Generator'],
-		['/zip-viz', 'Zip Viz']
+test('each page has its own link preview', async ({request}) => {
+	for (const [path, title, preview] of [
+		['/', "James O'Connell", '/preview.png'],
+		['/clutter-simulator', 'Clutter Simulator', '/previews/clutter-simulator.jpg'],
+		['/qr-fi', 'QR-FI', '/previews/qr-fi.jpg'],
+		['/pass-gen', 'Password Generator', '/previews/pass-gen.jpg'],
+		['/zip-viz', 'Zip Viz', '/previews/zip-viz.jpg']
 	]) {
 		const response = await request.get(path);
 		expect(response.status()).toBe(200);
 		const html = await response.text();
 		expect(html).toContain(`<meta property="og:title" content="${title}" />`);
 		expect(html).toContain(`<meta property="og:url" content="https://oconnellj2.github.io${path}" />`);
+		expect(html).toContain(`<meta property="og:image" content="https://oconnellj2.github.io${preview}" />`);
+		const image = await request.get(preview);
+		expect(image.headers()['content-type']).toMatch(/^image\//);
 	}
-	const image = await request.get(`${baseURL}/preview.png`);
-	expect(image.headers()['content-type']).toBe('image/png');
+});
+
+test('search engines find every page', async ({request}) => {
+	expect(await (await request.get('/robots.txt')).text()).toContain('https://oconnellj2.github.io/sitemap.xml');
+	const sitemap = await (await request.get('/sitemap.xml')).text();
+	for (const {path} of pages) expect(sitemap).toContain(`<loc>https://oconnellj2.github.io${path}</loc>`);
+});
+
+test('a page that fails to download says so, and the rest of the site still works', async ({page}) => {
+	await page.route('**/assets/qr-fi-*.js', route => route.abort());
+	await page.goto('/');
+	const projects = page.getByRole('navigation', {name: 'Project pages'});
+	await projects.getByRole('link', {name: /qr-fi/i}).click();
+	await expect(page.getByRole('alert')).toContainText('This page did not load');
+	await expectAccessible(page);
+
+	await page.getByRole('banner').getByRole('link', {name: 'Home'}).click();
+	await projects.getByRole('link', {name: /zip viz/i}).click();
+	await expect(page.getByRole('heading', {name: 'Zip Viz', exact: true})).toBeVisible();
+
+	await page.goBack();
+	await projects.getByRole('link', {name: /qr-fi/i}).click();
+	await page.unroute('**/assets/qr-fi-*.js');
+	await page.getByRole('button', {name: 'Reload'}).click();
+	await expect(page.getByRole('heading', {name: 'QR-FI', exact: true})).toBeVisible();
 });
 
 test('contact links are present and the resume is gone', async ({page}) => {

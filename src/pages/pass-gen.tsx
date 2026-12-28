@@ -46,6 +46,7 @@ const withPassword = (options: PasswordOptions) => ({options, password: generate
 
 const PassGen = () => {
 	const [{options, password}, setState] = useState(() => withPassword(defaultOptions));
+	const [replacements, setReplacements] = useState(0);
 	const {length, types} = options;
 	const bits = entropyBits(options);
 	const strength = strengthOf(bits);
@@ -67,9 +68,19 @@ const PassGen = () => {
 						</code>
 						<div className="flex gap-2">
 							<CopyButton label="Copy password" text={password} />
-							<IconButton label="New password" onClick={() => setState(withPassword(options))}>
+							<IconButton
+								label="New password"
+								onClick={() => {
+									setState(withPassword(options));
+									setReplacements(replacements + 1);
+								}}
+							>
 								<RefreshCw />
 							</IconButton>
+							{/* A new element each time, because a screen reader skips a message that stays the same. */}
+							<output className="sr-only">
+								{replacements > 0 && <span key={replacements}>New password ready</span>}
+							</output>
 						</div>
 					</div>
 					<div className="flex items-center gap-3 text-sm">
@@ -84,7 +95,10 @@ const PassGen = () => {
 								/>
 							))}
 						</div>
-						<span className="capitalize">{strength.name}</span>
+						<output>
+							<span className="sr-only">Strength: </span>
+							<span className="capitalize">{strength.name}</span>
+						</output>
 					</div>
 					<div className="space-y-2">
 						<div className="flex justify-between">
@@ -97,6 +111,7 @@ const PassGen = () => {
 							min={8}
 							max={32}
 							value={length}
+							aria-valuetext={`${length} characters`}
 							onChange={event => setState(withPassword({...options, length: event.target.valueAsNumber}))}
 							className="h-6 w-full accent-foreground"
 						/>
