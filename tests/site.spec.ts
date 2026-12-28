@@ -63,7 +63,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
 		await expect(page.getByRole('heading', {name: 'Page not found'})).toBeVisible();
 		await expectAccessible(page);
 
-		await page.getByRole('button', {name: /projects/i}).click();
+		await page.getByRole('button', {name: /explore/i}).click();
 		await expect(page.getByRole('option').first()).toBeVisible();
 		await expectAccessible(page);
 
@@ -82,7 +82,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
 
 test('the search leads to every page with a keyboard alone', async ({page}) => {
 	await page.goto('/');
-	await expect(page.getByRole('button', {name: /projects/i})).toBeVisible();
+	await expect(page.getByRole('button', {name: /explore/i})).toBeVisible();
 	await page.keyboard.press('ControlOrMeta+k');
 	await expect(page.getByRole('combobox')).toBeFocused();
 	await expect(page.getByRole('option')).toHaveText([
@@ -91,7 +91,9 @@ test('the search leads to every page with a keyboard alone', async ({page}) => {
 		/qr-fi/i,
 		/password generator/i,
 		/zip viz/i,
-		/^\/dark/,
+		/^\/theme/,
+		/^\/linkedin/,
+		/^\/github/,
 		/^\/email/,
 		/^\/source/
 	]);
@@ -108,9 +110,52 @@ test('the search leads to every page with a keyboard alone', async ({page}) => {
 	await expect(page.getByRole('dialog')).toBeHidden();
 });
 
+test('the search finds the sections of the Clutter Simulator page', async ({page}) => {
+	await page.goto('/zip-viz');
+	const heading = page.getByRole('heading', {name: 'How it works', exact: true});
+	const header = page.getByRole('banner');
+	// From another page, and then from the top of the same one.
+	for (let round = 0; round < 2; round++) {
+		await expect(page.getByRole('heading', {level: 1})).toBeVisible();
+		await page.keyboard.press('ControlOrMeta+k');
+		await expect(page.getByRole('combobox')).toBeFocused();
+		await expect(page.getByRole('option', {name: 'How it works'})).toHaveCount(0);
+		await page.keyboard.type('how it');
+		await expect(page.getByRole('option')).toHaveText([/^How it works/]);
+		await page.keyboard.press('Enter');
+		await expect(heading).toBeFocused();
+		await expect(heading).toBeInViewport();
+		const {y, height} = (await header.boundingBox())!;
+		await expect.poll(async () => (await heading.boundingBox())!.y).toBeGreaterThan(y + height);
+		await page.evaluate(() => scrollTo({top: 0, behavior: 'instant'}));
+	}
+});
+
+test('color tells the dos from the donts on the home page', async ({page}) => {
+	await page.goto('/');
+	const color = (label: string) =>
+		page
+			.getByText(label, {exact: true})
+			.first()
+			.evaluate(element => getComputedStyle(element).color.match(/\d+/g)!.map(Number));
+	const [doRed, doGreen] = await color('Do');
+	const [dontRed, dontGreen] = await color("Don't");
+	expect(doGreen).toBeGreaterThan(doRed + 50);
+	expect(dontRed).toBeGreaterThan(dontGreen + 50);
+});
+
+test('the header stays at the top while the page scrolls', async ({page}) => {
+	await page.goto('/pass-gen');
+	const greeting = page.getByRole('banner').getByRole('link', {name: 'Home'});
+	await expect(page.getByRole('heading', {level: 1})).toBeVisible();
+	await page.evaluate(() => scrollTo({top: 500, behavior: 'instant'}));
+	await expect(page.getByRole('button', {name: /explore/i})).toBeInViewport({ratio: 1});
+	await expect(greeting).toBeInViewport({ratio: 1});
+});
+
 test('closing the search returns focus to its button', async ({page}) => {
 	await page.goto('/');
-	const button = page.getByRole('button', {name: /projects/i});
+	const button = page.getByRole('button', {name: /explore/i});
 	await button.press('Enter');
 	await expect(page.getByRole('option').first()).toBeVisible();
 	await page.keyboard.press('Escape');
@@ -130,15 +175,26 @@ test('commands switch the theme back and forth without closing the search', asyn
 	const background = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
 	await page.emulateMedia({colorScheme: 'light'});
 	await page.goto('/');
-	await expect(page.getByRole('button', {name: /projects/i})).toBeVisible();
+	await expect(page.getByRole('button', {name: /explore/i})).toBeVisible();
 	await page.keyboard.press('ControlOrMeta+k');
 	await expect(page.getByRole('combobox')).toBeFocused();
 	await page.keyboard.type('/dark');
 	await page.keyboard.press('Enter');
 	await expect.poll(background).toBe('rgb(0, 0, 0)');
 	await expect(page.getByRole('dialog').getByRole('status')).toHaveText('Dark mode is on');
-	await page.getByRole('combobox').fill('/light');
+	const input = page.getByRole('combobox');
+	await input.fill('/light');
 	await page.keyboard.press('Enter');
+	await expect.poll(background).toBe('rgb(255, 255, 255)');
+	// Asking for the mode that is on changes nothing.
+	await page.keyboard.press('Enter');
+	await expect.poll(background).toBe('rgb(255, 255, 255)');
+	await input.fill('');
+	const theme = page.getByRole('group', {name: 'Commands'}).getByRole('option', {name: '/theme'});
+	await expect(theme).toContainText('Light mode is on');
+	await theme.click();
+	await expect(theme).toContainText('Dark mode is on');
+	await theme.click();
 	await expect.poll(background).toBe('rgb(255, 255, 255)');
 
 	await page.getByRole('combobox').fill('nothing like this');
@@ -275,7 +331,7 @@ test('an unknown address says so and leads home', async ({page}) => {
 test('icon buttons explain themselves on keyboard focus', async ({page, isMobile}) => {
 	test.skip(isMobile, 'Phones have no keyboard focus');
 	await page.goto('/');
-	await page.getByRole('button', {name: /projects/i}).focus();
+	await page.getByRole('button', {name: /explore/i}).focus();
 	await page.getByRole('button', {name: /dark mode/i}).focus();
 	await expect(page.getByRole('tooltip')).toHaveText('Switch to dark mode');
 });

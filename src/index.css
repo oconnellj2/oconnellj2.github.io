@@ -26,9 +26,12 @@
 	--radius-xl: calc(var(--radius) + 4px);
 	--color-card: var(--card);
 	--color-card-foreground: var(--card-foreground);
-	--color-teal: var(--teal);
-	--color-amber: var(--amber);
-	--color-rose: var(--rose);
+	--color-capital: var(--capital);
+	--color-number: var(--number);
+	--color-special: var(--special);
+	--color-negative: var(--negative);
+	--color-caution: var(--caution);
+	--color-positive: var(--positive);
 	--color-explained: var(--explained);
 	--color-unexplained: var(--unexplained);
 	--color-stage: #05070e;
@@ -55,9 +58,13 @@
 	--foreground: #000;
 	--card: #fff;
 	--card-foreground: #000;
-	--teal: #0f766e;
-	--amber: #b45309;
-	--rose: #be123c;
+	/* The characters of a password stay clear of the green, amber and red of its strength. */
+	--capital: #0e7490;
+	--number: #4338ca;
+	--special: #a21caf;
+	--negative: #b91c1c;
+	--caution: #b45309;
+	--positive: #15803d;
 	/* Radar echoes that the surface explains, and those that it does not. */
 	--explained: #b84000;
 	--unexplained: #525252;
@@ -84,9 +91,12 @@
 	--foreground: #fff;
 	--card: #0a0a0a;
 	--card-foreground: #fff;
-	--teal: #2dd4bf;
-	--amber: #fbbf24;
-	--rose: #fb7185;
+	--capital: #22d3ee;
+	--number: #a5b4fc;
+	--special: #e879f9;
+	--negative: #f87171;
+	--caution: #fbbf24;
+	--positive: #4ade80;
 	--explained: #f99a45;
 	--unexplained: #d4d4d4;
 	--popover: #0d0d0d;
@@ -169,6 +179,10 @@
 /* A range input drawn as a line with three marks. Its own 44px knob is clear, because the one to see is drawn on top and glides. */
 @utility layer-slider {
 	--mark: linear-gradient(var(--foreground) 0 0);
+	@media (forced-colors: active) {
+		--mark: linear-gradient(CanvasText 0 0);
+		forced-color-adjust: none;
+	}
 	display: block;
 	width: 100%;
 	height: 2.75rem;
@@ -198,6 +212,17 @@
 }
 
 @layer base {
+	/* The part of the page that the header covers. Without the height for it, the header scrolls away. */
+	:root {
+		--bar: 3.5rem;
+		scroll-padding-top: var(--bar);
+		@variant short {
+			--bar: 0px;
+		}
+		@variant tiny {
+			--bar: 0px;
+		}
+	}
 	* {
 		@apply border-border outline-ring;
 	}

@@ -73,20 +73,46 @@ test('a hidden network is marked as hidden', async ({page}) => {
 	await expect.poll(() => scan(page)).toBe('WIFI:T:nopass;S:cafe;H:true;;');
 });
 
-test('the card is paper in both themes, and hides the password with the field', async ({page}) => {
-	await page.emulateMedia({colorScheme: 'dark'});
+test('the card follows the theme', async ({page}) => {
+	for (const [colorScheme, color] of [
+		['light', 255],
+		['dark', 10]
+	] as const) {
+		await page.emulateMedia({colorScheme});
+		await page.reload();
+		const colorNearTheTop = async () => {
+			const {data, width, height} = PNG.sync.read(await card(page).screenshot());
+			return data[4 * (width * Math.round(height * 0.08) + Math.round(width / 2))];
+		};
+		await expect.poll(colorNearTheTop).toBe(color);
+	}
+});
+
+test('a password too short for WPA gets a note', async ({page}) => {
+	const field = page.getByLabel('Network Password', {exact: true});
+	await expect(field).toHaveAccessibleDescription('');
+	await field.fill('hunter2');
+	await expect(field).toHaveAccessibleDescription(/at least 8 characters/);
+	await field.fill('hunter22');
+	await expect(field).toHaveAccessibleDescription('');
+	await field.fill('abcde');
+	await page.getByLabel(/security/i).selectOption('WEP');
+	await expect(field).toHaveAccessibleDescription('');
+});
+
+test('the card hides the password with the field', async ({page}) => {
 	await page.getByLabel(/network name/i).fill('cafe');
 	await page.getByLabel('Network Password', {exact: true}).fill('hunter22');
 	await expect(card(page)).toHaveAccessibleName(/join cafe/);
 	await expect(card(page)).not.toContainText('hunter22');
 	await page.getByRole('button', {name: /show password/i}).click();
 	await expect(card(page)).toContainText('hunter22');
-	const {data, width, height} = PNG.sync.read(await card(page).screenshot());
-	const nearTheTop = 4 * (width * Math.round(height * 0.08) + Math.round(width / 2));
-	expect([...data.subarray(nearTheTop, nearTheTop + 3)]).toEqual([255, 255, 255]);
 });
 
 test('only the folded stand is printed, and both of its codes scan', async ({page}) => {
+	// About the width of a sheet of paper. A phone that is resized later can stay zoomed in.
+	await page.setViewportSize({width: 800, height: 1000});
+	await page.reload();
 	await page.emulateMedia({colorScheme: 'dark'});
 	await page.getByLabel(/network name/i).fill('cafe');
 	await page.getByLabel('Network Password', {exact: true}).fill('hunter22');
@@ -97,8 +123,6 @@ test('only the folded stand is printed, and both of its codes scan', async ({pag
 	await expect(page.locator('body')).toHaveAttribute('data-printed');
 
 	await page.emulateMedia({media: 'print'});
-	// About the width of a sheet of paper.
-	await page.setViewportSize({width: 800, height: 1000});
 	await expect(page.getByRole('main')).toBeHidden();
 	const codes = page.locator('.print-sheet svg');
 	await expect(codes).toHaveCount(2);

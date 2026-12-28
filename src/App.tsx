@@ -10,7 +10,7 @@ import {projects} from '@/projects';
 import {homePage, notFoundPage} from '@/site-pages';
 
 const App = () => {
-	const {pathname, key} = useLocation();
+	const {pathname, hash, key} = useLocation();
 	const mainRef = useRef<HTMLElement>(null);
 	const shownKey = useRef(key);
 
@@ -18,10 +18,12 @@ const App = () => {
 		document.title = ([homePage, ...projects].find(({path}) => path === pathname) ?? notFoundPage).title;
 		if (shownKey.current !== key) {
 			shownKey.current = key;
+			// A page with sections goes to the one in the address by itself.
+			if (hash) return;
 			window.scrollTo(0, 0);
 			mainRef.current?.focus();
 		}
-	}, [pathname, key]);
+	}, [pathname, hash, key]);
 
 	return (
 		<div className="mx-auto flex min-h-dvh max-w-4xl flex-col px-4">

@@ -24,18 +24,15 @@ const ZipMap = ({search, onPick}: {search: string; onPick: (zipcode: string) => 
 		<div className="space-y-2">
 			<canvas
 				ref={canvasRef}
-				// oxlint-disable-next-line jsx-a11y/no-interactive-element-to-noninteractive-role -- screen readers pass the arrow keys on to an application
-				role="application"
+				role="img"
 				aria-label="Map of the United States with a dot for each zip code"
 				aria-describedby="map-help"
-				tabIndex={0}
-				className="aspect-975/610 w-full cursor-grab rounded-xl border bg-background text-foreground outline-none select-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 active:cursor-grabbing"
+				className="aspect-975/610 w-full cursor-grab rounded-xl border bg-background text-foreground select-none active:cursor-grabbing"
 			/>
 			<div className="flex items-center justify-between gap-4">
 				<p id="map-help" className="text-sm text-muted-foreground">
 					<span className="pointer-coarse:hidden">
-						Click a dot for its zip code. Hold Ctrl and scroll to zoom, then drag or press the arrow keys to move
-						around.
+						Click a dot for its zip code. Hold Ctrl and scroll to zoom, then drag to move around.
 					</span>
 					<span className="hidden pointer-coarse:inline">
 						Tap a dot for its zip code. Pinch to zoom, then drag to move around.

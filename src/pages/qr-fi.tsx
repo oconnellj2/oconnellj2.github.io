@@ -40,6 +40,7 @@ const fields = [
 const QrFi = () => {
 	const [network, setNetwork] = useState<WifiNetwork>({security: 'WPA', ssid: '', password: '', isHidden: false});
 	const [isPasswordShown, setIsPasswordShown] = useState(false);
+	const isTooShort = network.security === 'WPA' && network.password.length > 0 && network.password.length < 8;
 
 	return (
 		<>
@@ -87,6 +88,7 @@ const QrFi = () => {
 									autoComplete="off"
 									autoCapitalize="none"
 									spellCheck={false}
+									aria-describedby={isTooShort ? 'password-note' : undefined}
 								/>
 								<IconButton
 									label={isPasswordShown ? 'Hide password' : 'Show password'}
@@ -95,6 +97,11 @@ const QrFi = () => {
 									{isPasswordShown ? <EyeOff /> : <Eye />}
 								</IconButton>
 							</div>
+							{isTooShort && (
+								<p id="password-note" className="text-sm text-muted-foreground">
+									WPA and WPA2 passwords have at least 8 characters.
+								</p>
+							)}
 						</div>
 					)}
 					<Label className="min-h-6 pointer-coarse:min-h-11">

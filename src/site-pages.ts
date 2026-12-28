@@ -1,4 +1,7 @@
 export const siteUrl = 'https://oconnellj2.github.io';
+export const linkedinUrl = 'https://www.linkedin.com/in/jdoconnell2';
+export const githubUrl = 'https://github.com/oconnellj2';
+export const sourceUrl = 'https://github.com/oconnellj2/oconnellj2.github.io';
 
 export type SitePage = {
 	path: string;

@@ -15,14 +15,7 @@ const ZipViz = () => {
 	return (
 		<>
 			<PageTitle>Zip Viz</PageTitle>
-			<p>
-				Data sourced from{' '}
-				<ExternalLink href="https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html">
-					census.gov
-				</ExternalLink>
-				; refined with <ExternalLink href="https://api.zippopotam.us/">zippopotam</ExternalLink>. Projected using{' '}
-				<ExternalLink href="https://d3js.org/d3-geo/conic#geoAlbersUsa">d3.geoAlbersUsa</ExternalLink>.
-			</p>
+			<p>Find a US zip code on the map, or pick a dot to see which one it is.</p>
 			<div className="space-y-2">
 				<Label htmlFor="zip">Zip code</Label>
 				<Input
@@ -46,6 +39,14 @@ const ZipViz = () => {
 			>
 				<ZipMap search={search} onPick={setSearch} />
 			</Suspense>
+			<p className="pt-4 text-sm text-muted-foreground">
+				Zip codes from the{' '}
+				<ExternalLink href="https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html">
+					US Census Bureau
+				</ExternalLink>
+				, place names from <ExternalLink href="https://api.zippopotam.us/">Zippopotam.us</ExternalLink>, and the map
+				projection from <ExternalLink href="https://d3js.org/d3-geo/conic#geoAlbersUsa">D3</ExternalLink>.
+			</p>
 		</>
 	);
 };

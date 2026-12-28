@@ -34,13 +34,17 @@ for (const path of ['/', '/clutter-simulator', '/pass-gen', '/qr-fi', '/zip-viz'
 
 test('the search suits a touch screen', async ({page}) => {
 	await page.goto('/');
-	await page.getByRole('button', {name: /projects/i}).tap();
+	await page.getByRole('button', {name: /explore/i}).tap();
 	const options = page.getByRole('option');
 	await expect(options.first()).toBeVisible();
 	// The keyboard of the phone would cover the list.
 	await expect(page.getByRole('combobox')).not.toBeFocused();
 	for (const control of [...(await options.all()), page.getByRole('button', {name: 'Close'})])
 		expect(Math.round((await control.boundingBox())!.height)).toBeGreaterThanOrEqual(44);
+	const iconWidths = await page
+		.locator('[role=option] svg')
+		.evaluateAll(icons => icons.map(icon => icon.getBoundingClientRect().width));
+	expect(new Set(iconWidths)).toEqual(new Set([16]));
 	expect(
 		await page.getByRole('combobox').evaluate(field => parseFloat(getComputedStyle(field).fontSize))
 	).toBeGreaterThanOrEqual(16);
@@ -55,7 +59,7 @@ test('the search suits a touch screen', async ({page}) => {
 
 test('tapping a dot on the map looks up its zip code', async ({page}) => {
 	await page.goto('/zip-viz');
-	const map = page.getByRole('application', {name: /map of the united states/i});
+	const map = page.getByRole('img', {name: /map of the united states/i});
 	await map.tap();
 	await expect(page.getByPlaceholder('enter a zip')).toHaveValue(/^[0-9]{5}$/);
 });

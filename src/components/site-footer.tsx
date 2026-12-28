@@ -1,13 +1,43 @@
-import {Code} from 'lucide-react';
+import type {ReactNode} from 'react';
+import {Code, Moon, Sun} from 'lucide-react';
 
+import {GithubIcon, LinkedinIcon} from '@/components/brand-icons';
 import {ExternalLink} from '@/components/external-link';
+import {IconButton} from '@/components/icon-button';
 import {WithTooltip} from '@/components/with-tooltip';
 import {Button} from '@/components/ui/button';
+import {setTheme, useIsDark} from '@/lib/use-theme';
+import {githubUrl, linkedinUrl, sourceUrl} from '@/site-pages';
 
 const year = new Date().getFullYear();
 
+const ThemeToggle = () => {
+	const isDark = useIsDark();
+
+	return (
+		<IconButton
+			variant="ghost"
+			onClick={() => setTheme(isDark ? 'light' : 'dark')}
+			label={`Switch to ${isDark ? 'light' : 'dark'} mode`}
+		>
+			{isDark ? <Sun /> : <Moon />}
+		</IconButton>
+	);
+};
+
+const IconLink = ({label, href, children}: {label: string; href: string; children: ReactNode}) => (
+	<WithTooltip label={label}>
+		<Button asChild variant="ghost" size="icon">
+			<ExternalLink href={href}>
+				{children}
+				<span className="sr-only">{label}</span>
+			</ExternalLink>
+		</Button>
+	</WithTooltip>
+);
+
 export const SiteFooter = () => (
-	<footer className="flex items-center justify-between border-t py-6 text-sm text-muted-foreground">
+	<footer className="flex flex-col items-center justify-between gap-2 border-t py-6 text-sm text-muted-foreground sm:flex-row">
 		<p>
 			© {year}{' '}
 			<a href="mailto:jdo.info@pm.me" className="text-foreground underline underline-offset-4">
@@ -15,13 +45,17 @@ export const SiteFooter = () => (
 			</a>
 			. All rights reserved.
 		</p>
-		<WithTooltip label="Source code">
-			<Button asChild variant="ghost" size="icon">
-				<ExternalLink href="https://github.com/oconnellj2/oconnellj2.github.io">
-					<Code />
-					<span className="sr-only">Source code</span>
-				</ExternalLink>
-			</Button>
-		</WithTooltip>
+		<div className="flex items-center">
+			<IconLink label="LinkedIn" href={linkedinUrl}>
+				<LinkedinIcon />
+			</IconLink>
+			<IconLink label="GitHub" href={githubUrl}>
+				<GithubIcon />
+			</IconLink>
+			<IconLink label="Source code" href={sourceUrl}>
+				<Code />
+			</IconLink>
+			<ThemeToggle />
+		</div>
 	</footer>
 );

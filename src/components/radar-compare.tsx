@@ -111,7 +111,7 @@ export const RadarCompare = () => {
 					/>
 					<div
 						aria-hidden="true"
-						className="pointer-events-none absolute top-1/2 size-5.5 -translate-1/2 rounded-full bg-foreground"
+						className="pointer-events-none absolute top-1/2 size-5.5 -translate-1/2 rounded-full bg-foreground forced-color-adjust-none forced-colors:bg-[CanvasText]"
 						style={{left: `calc(22px + (100% - 44px) * var(--step) / ${layers.length - 1})`}}
 					/>
 				</div>
