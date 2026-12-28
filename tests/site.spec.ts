@@ -92,6 +92,8 @@ test('the search leads to every page with a keyboard alone', async ({page}) => {
 		/password generator/i,
 		/zip viz/i,
 		/^\/dark/,
+		/^\/linkedin/,
+		/^\/github/,
 		/^\/email/,
 		/^\/source/
 	]);
@@ -144,9 +146,11 @@ test('color tells the dos from the donts on the home page', async ({page}) => {
 
 test('the header stays at the top while the page scrolls', async ({page}) => {
 	await page.goto('/pass-gen');
+	const greeting = page.getByRole('banner').getByRole('link', {name: 'Home'});
 	await expect(page.getByRole('heading', {level: 1})).toBeVisible();
 	await page.evaluate(() => scrollTo({top: 500, behavior: 'instant'}));
 	await expect(page.getByRole('button', {name: /projects/i})).toBeInViewport({ratio: 1});
+	await expect(greeting).toBeInViewport({ratio: 1});
 });
 
 test('closing the search returns focus to its button', async ({page}) => {

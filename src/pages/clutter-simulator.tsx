@@ -402,9 +402,9 @@ const ClutterSimulator = () => {
 						layer, and look just like it. That is surface clutter.
 					</p>
 					<p>
-						Those layers are worth getting right. Ice on Mars records its past climate, and buried lava on the Moon
-						records its volcanic past. On Earth, the thickness of glaciers shows how much they can add to sea level.
-						Mistake a hillside for a layer, and you map ice that is not there.
+						Layers below the ground record how a world has changed. Their depth and shape show how thick the ice is, how
+						lava built up, and what lies underneath. All of that depends on telling a layer from an echo of the surface.
+						A hillside that is traced as a layer puts an error into every measurement that follows.
 					</p>
 				</div>
 			</Section>

@@ -3,15 +3,16 @@ import {Code, Hash, Home, Mail, Moon, Search, Sun, X, type LucideIcon} from 'luc
 import {useNavigate} from 'react-router';
 
 import {clutterSections} from '@/clutter-sections';
+import {GithubIcon, LinkedinIcon} from '@/components/brand-icons';
 import {Button} from '@/components/ui/button';
 import {setTheme, useIsDark} from '@/lib/use-theme';
 import {projects} from '@/projects';
-import {projectPages} from '@/site-pages';
+import {githubUrl, linkedinUrl, projectPages, sourceUrl} from '@/site-pages';
 
 type Choice = {
 	name: string;
 	hint: string;
-	icon: LucideIcon;
+	icon: LucideIcon | typeof GithubIcon;
 	run: () => void;
 	/** Other words that find it. */
 	aliases?: string;
@@ -20,6 +21,8 @@ type Choice = {
 	/** Said once it has run. The dialog then stays open. */
 	result?: string;
 };
+
+const openTab = (url: string) => window.open(url, '_blank', 'noopener');
 
 const useChoices = (typed: string): Choice[] => {
 	const navigate = useNavigate();
@@ -51,6 +54,18 @@ const useChoices = (typed: string): Choice[] => {
 		// The mode that is already on only shows for someone who types its name.
 		...(words ? themes : [themes[0]]),
 		{
+			name: '/linkedin',
+			hint: 'James on LinkedIn',
+			icon: LinkedinIcon,
+			run: () => openTab(linkedinUrl)
+		},
+		{
+			name: '/github',
+			hint: 'James on GitHub',
+			icon: GithubIcon,
+			run: () => openTab(githubUrl)
+		},
+		{
 			name: '/email',
 			hint: 'Write to James',
 			icon: Mail,
@@ -61,8 +76,8 @@ const useChoices = (typed: string): Choice[] => {
 			name: '/source',
 			hint: 'The code of this site',
 			icon: Code,
-			run: () => window.open('https://github.com/oconnellj2/oconnellj2.github.io', '_blank', 'noopener'),
-			aliases: '/code /github'
+			run: () => openTab(sourceUrl),
+			aliases: '/code'
 		},
 		...Object.entries(clutterSections).map(([id, title]) => ({
 			name: title,
@@ -206,7 +221,7 @@ export const SearchDialog = () => {
 				aria-keyshortcuts="Meta+K Control+K"
 				// On a phone, the keyboard would cover the list, so it waits for a tap on the field.
 				onClick={() => open(matchMedia('(pointer: fine)').matches)}
-				className="mr-1 font-normal text-muted-foreground"
+				className="font-normal text-muted-foreground"
 			>
 				<Search />
 				Projects

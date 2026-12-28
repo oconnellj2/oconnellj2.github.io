@@ -118,7 +118,7 @@ export const worlds: World[] = [
 			{name: 'Mission', value: 'Kaguya (SELENE)'},
 			{name: 'Instrument', value: 'LRS'},
 			{name: 'Observation', value: 'LRS_SWH_RV20_20080613175958'},
-			{name: 'Acquired', value: '18:07:58', unit: 'UTC, 13 June 2008'},
+			{name: 'Acquired', value: '18:07:58', unit: 'UTC, 13 June 2008, 8 min into the recording'},
 			{name: 'Spacecraft altitude', value: '89.8', unit: 'km'},
 			{name: 'Along track', value: '187', unit: 'km in 2 min'},
 			{name: 'Cross track', value: '90', unit: 'km'},

@@ -1,6 +1,6 @@
 import {useState} from 'react';
 import {cn} from 'cn';
-import {CaseSensitive, Dices, RefreshCw, ShieldAlert, ShieldCheck, Timer} from 'lucide-react';
+import {CaseSensitive, Dices, RefreshCw, Timer} from 'lucide-react';
 
 import {CopyButton} from '@/components/copy-button';
 import {ExternalLink} from '@/components/external-link';
@@ -136,7 +136,6 @@ const PassGen = () => {
 	const {length, types} = options;
 	const bits = entropyBits(options);
 	const strength = strengthOf(bits);
-	const isStrong = bits >= strongBits;
 
 	return (
 		<>
@@ -145,27 +144,14 @@ const PassGen = () => {
 			<Card className="my-8">
 				<CardContent className="space-y-6">
 					<div className="flex items-center justify-between gap-4">
-						<div className="space-y-2">
-							<code className="bg-transparent p-0 text-xl font-medium break-all">
-								{[...password].map((character, index) => (
-									// oxlint-disable-next-line react/no-array-index-key -- characters repeat and have no identity
-									<span key={index} className={typeColors[characterTypeOf(character)]}>
-										{character}
-									</span>
-								))}
-							</code>
-							<output className={cn('flex items-center gap-1.5 text-sm', ratings[strength].color)}>
-								{isStrong ? (
-									<ShieldCheck aria-hidden="true" className="size-4 shrink-0" />
-								) : (
-									<ShieldAlert aria-hidden="true" className="size-4 shrink-0" />
-								)}
-								<span>
-									<span className="sr-only">Strength: </span>
-									<span className="inline-block capitalize">{strength}</span>
+						<code className="bg-transparent p-0 text-xl font-medium break-all">
+							{[...password].map((character, index) => (
+								// oxlint-disable-next-line react/no-array-index-key -- characters repeat and have no identity
+								<span key={index} className={typeColors[characterTypeOf(character)]}>
+									{character}
 								</span>
-							</output>
-						</div>
+							))}
+						</code>
 						<div className="flex gap-2">
 							<CopyButton label="Copy password" text={password} />
 							<IconButton
@@ -177,6 +163,7 @@ const PassGen = () => {
 							>
 								<RefreshCw />
 							</IconButton>
+							<output className="sr-only">Strength: {strength}</output>
 							{/* A new element each time, because a screen reader skips a message that stays the same. */}
 							<output className="sr-only">
 								{replacements > 0 && <span key={replacements}>New password ready</span>}

@@ -41,6 +41,10 @@ test('the search suits a touch screen', async ({page}) => {
 	await expect(page.getByRole('combobox')).not.toBeFocused();
 	for (const control of [...(await options.all()), page.getByRole('button', {name: 'Close'})])
 		expect(Math.round((await control.boundingBox())!.height)).toBeGreaterThanOrEqual(44);
+	const iconWidths = await page
+		.locator('[role=option] svg')
+		.evaluateAll(icons => icons.map(icon => icon.getBoundingClientRect().width));
+	expect(new Set(iconWidths)).toEqual(new Set([16]));
 	expect(
 		await page.getByRole('combobox').evaluate(field => parseFloat(getComputedStyle(field).fontSize))
 	).toBeGreaterThanOrEqual(16);
