@@ -47,8 +47,8 @@ const ThemeSwitch = ({isDark}: {isDark: boolean}) => (
 				<span key={mode} aria-hidden="true" className="relative flex h-6 w-8 items-center justify-center">
 					<Icon
 						className={cn(
-							'size-4 transition-[rotate,scale,color] duration-300 ease-in-out',
-							isOn ? 'text-background' : 'scale-80 -rotate-45 text-muted-foreground'
+							'size-4 transition-[scale,color] duration-300 ease-in-out',
+							isOn ? 'text-background' : 'scale-80 text-muted-foreground'
 						)}
 					/>
 				</span>
