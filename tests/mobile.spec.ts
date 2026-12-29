@@ -43,7 +43,7 @@ test('the search suits a touch screen', async ({page}) => {
 		expect(Math.round((await control.boundingBox())!.height)).toBeGreaterThanOrEqual(44);
 	const iconWidths = await page
 		.locator('[role=option] svg')
-		.evaluateAll(icons => icons.map(icon => icon.getBoundingClientRect().width));
+		.evaluateAll(icons => icons.map(icon => parseFloat(getComputedStyle(icon).width)));
 	expect(new Set(iconWidths)).toEqual(new Set([16]));
 	expect(
 		await page.getByRole('combobox').evaluate(field => parseFloat(getComputedStyle(field).fontSize))

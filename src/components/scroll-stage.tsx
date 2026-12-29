@@ -14,9 +14,6 @@ export type Step = {
 // The figure holds still for this share of the way on both sides of a step.
 const hold = 0.25;
 
-// How long the browser may take to scroll to a step that was picked on the rail.
-const pickedScrollMs = 1500;
-
 const stepAt = (distances: number[], isReduced: boolean) => {
 	const last = distances.findLastIndex(distance => distance <= 0);
 	if (last === -1) return 0;
@@ -30,14 +27,13 @@ const stepAt = (distances: number[], isReduced: boolean) => {
 const reducedMotionSetting = () => matchMedia('(prefers-reduced-motion: reduce)');
 
 /**
- * Keeps the CSS variable `--step` of a stage at the step that is being read, with fractions in between.
+ * Keeps the CSS variable `--step` of a figure at the step that is being read, with fractions in between.
  * It changes on every frame of a scroll, so React only hears about whole steps.
  */
 const useSteps = () => {
 	const stageRef = useRef<HTMLDivElement>(null);
 	const figureRef = useRef<HTMLDivElement>(null);
 	const listRef = useRef<HTMLOListElement>(null);
-	const pickedAt = useRef(-Infinity);
 	const [current, setCurrent] = useState(0);
 
 	/** How far each step still has to scroll to the middle of the space that the figure leaves free. */
@@ -46,7 +42,9 @@ const useSteps = () => {
 		const list = listRef.current!;
 		const {position, top: bar} = getComputedStyle(figure);
 		const isAboveText = list.offsetLeft < figure.offsetWidth && position === 'sticky';
-		const readingLine = (parseFloat(bar) + (isAboveText ? figure.offsetHeight : 0) + innerHeight) / 2;
+		// Unlike `innerHeight`, this stays the same when the address bar of a phone hides.
+		const {clientHeight} = document.documentElement;
+		const readingLine = (parseFloat(bar) + (isAboveText ? figure.offsetHeight : 0) + clientHeight) / 2;
 		return [...list.children].map(step => {
 			const {top, height} = step.getBoundingClientRect();
 			return top + height / 2 - readingLine;
@@ -57,18 +55,19 @@ const useSteps = () => {
 		const stage = stageRef.current!;
 		const reducedMotion = reducedMotionSetting();
 		let frame = 0;
+		let isPlaced = false;
 
 		const shown = createFollower(0, step => {
-			stage.style.setProperty('--step', step.toFixed(4));
+			figureRef.current!.style.setProperty('--step', step.toFixed(4));
 			setCurrent(Math.round(step));
 		});
 		const update = () => {
 			frame = 0;
 			const step = stepAt(distances(), reducedMotion.matches);
-			// The figure keeps up with a hand that scrolls, but the jump of a click is too fast to see what changes.
-			const wasPicked = performance.now() - pickedAt.current < pickedScrollMs;
-			if (!reducedMotion.matches && (wasPicked || shown.isMoving())) shown.follow(step);
-			else shown.jump(step);
+			// A flick or a click can pass a whole step in a moment, which is too fast to see what changes.
+			if (reducedMotion.matches || !isPlaced) shown.jump(step);
+			else shown.follow(step);
+			isPlaced = true;
 		};
 		const schedule = () => {
 			frame ||= requestAnimationFrame(update);
@@ -76,6 +75,8 @@ const useSteps = () => {
 
 		const nearby = new IntersectionObserver(
 			([{isIntersecting}]) => {
+				// Layers for the graphics card take memory, so only the figures nearby have them.
+				stage.toggleAttribute('data-near', isIntersecting);
 				if (isIntersecting) addEventListener('scroll', schedule, {passive: true});
 				else removeEventListener('scroll', schedule);
 				schedule();
@@ -98,7 +99,6 @@ const useSteps = () => {
 	}, [distances]);
 
 	const scrollToStep = (step: number) => {
-		pickedAt.current = performance.now();
 		listRef.current!.children[step].scrollIntoView({
 			block: 'center',
 			behavior: reducedMotionSetting().matches ? 'instant' : 'smooth'
@@ -190,11 +190,11 @@ export const ScrollStage = ({
 	return (
 		<div
 			ref={stageRef}
-			className="relative overflow-y-clip [--step:0] beside:grid beside:grid-cols-[minmax(0,1fr)_minmax(17rem,30%)]"
+			className="relative overflow-y-clip beside:grid beside:grid-cols-[minmax(0,1fr)_minmax(17rem,30%)]"
 		>
 			<div
 				ref={figureRef}
-				className="sticky top-(--bar) z-10 flex h-[calc(60svh-var(--bar))] flex-col bg-background after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-10 after:bg-linear-to-b after:from-background after:to-transparent beside:h-[calc(100svh-var(--bar))] beside:after:hidden tiny:static tiny:h-72"
+				className="sticky top-(--bar) z-10 flex h-[calc(60svh-var(--bar))] flex-col bg-background [--step:0] after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-10 after:bg-linear-to-b after:from-background after:to-transparent beside:h-[calc(100svh-var(--bar))] beside:after:hidden tiny:static tiny:h-72"
 			>
 				<div role="img" aria-label={label} className="[container-type:size] relative flex-1 overflow-clip">
 					{children}
@@ -207,11 +207,14 @@ export const ScrollStage = ({
 					onPick={scrollToStep}
 				/>
 			</div>
-			<ol ref={listRef} className="mx-auto w-full max-w-4xl space-y-[20svh] px-4 beside:space-y-0 beside:px-8">
+			<ol
+				ref={listRef}
+				className="mx-auto w-full max-w-4xl space-y-[6svh] px-4 beside:space-y-0 beside:px-8 beside:py-[calc((45svh-var(--bar))/2)]"
+			>
 				{steps.map(({title, body, note}, step) => (
 					<li
 						key={title}
-						className="flex min-h-[40svh] scroll-mt-[calc(60svh-var(--bar))] items-center py-6 beside:min-h-[70svh] beside:scroll-mt-0 beside:first:min-h-[calc(100svh-var(--bar))] beside:last:min-h-[calc(100svh-var(--bar))] tiny:scroll-mt-0"
+						className="flex min-h-[40svh] scroll-mt-[calc(60svh-var(--bar))] items-center py-6 beside:min-h-[55svh] beside:scroll-mt-0 tiny:scroll-mt-0"
 					>
 						<div className="grid w-full gap-x-12 gap-y-3 sm:grid-cols-2 beside:grid-cols-1">
 							<h3 className="text-xl leading-tight font-semibold text-balance sm:text-3xl short:text-2xl">

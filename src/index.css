@@ -116,6 +116,38 @@
 	--ring: #fff;
 }
 
+/* With a type, the browser works these out once for the whole figure, and not again in every part of it. */
+@property --drawn-width {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 1px;
+}
+@property --image-width {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 1px;
+}
+@property --image-height {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 1px;
+}
+@property --image-left {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 0px;
+}
+@property --image-top {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 0px;
+}
+@property --image-scale {
+	syntax: '<number>';
+	inherits: true;
+	initial-value: 1;
+}
+
 @keyframes blink {
 	50% {
 		opacity: 0;

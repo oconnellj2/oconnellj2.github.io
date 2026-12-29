@@ -34,7 +34,7 @@ const ratings: Record<Strength, {color: string; verdict: string}> = {
 	terrible: {color: 'text-negative', verdict: 'Terrible… bruhhh'},
 	weak: {color: 'text-negative', verdict: 'Weak… do better'},
 	good: {color: 'text-caution', verdict: 'Good, but… go longer'},
-	strong: {color: 'text-positive', verdict: 'Strong. Respect.'}
+	strong: {color: 'text-positive', verdict: 'Strong.'}
 };
 
 const optionalTypes: {type: CharacterType; label: string; sample: string}[] = [

@@ -56,19 +56,49 @@ test('quick clicks on a zoom button all count', async ({page}) => {
 	await expect(zoomLevel(page)).toHaveText('8×');
 });
 
-test('scrolling moves the page, and scrolling with Ctrl zooms the map', async ({page, isMobile}) => {
+test('scrolling over the map zooms it, and does not run on into the page', async ({page, isMobile}) => {
 	test.skip(isMobile, 'Phones have no scroll wheel');
 	await page.setViewportSize({width: 1000, height: 500});
+	const pageTop = () => page.evaluate(() => scrollY);
 	await map(page).hover();
-	const before = await page.evaluate(() => scrollY);
-	await page.mouse.wheel(0, 100);
-	await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(before);
-	await expect(zoomLevel(page)).toHaveText('1×');
-	await map(page).hover();
-	await page.keyboard.down('Control');
-	await page.mouse.wheel(0, -100);
-	await page.keyboard.up('Control');
+	const before = await pageTop();
+	await page.mouse.wheel(0, -300);
 	await expect(zoomLevel(page)).not.toHaveText('1×');
+	// One long turn of the wheel zooms all the way out, and stops there.
+	for (let turn = 0; turn < 8; turn++) await page.mouse.wheel(0, 200);
+	await expect(zoomLevel(page)).toHaveText('1×');
+	expect(await pageTop()).toBe(before);
+
+	// A new turn moves the page on, because the map cannot zoom out further.
+	await page.waitForTimeout(400);
+	await page.mouse.wheel(0, 60);
+	await expect.poll(pageTop).toBeGreaterThan(before);
+	await expect(zoomLevel(page)).toHaveText('1×');
+});
+
+test('scrolling up the page does not get caught on the map', async ({page, isMobile}) => {
+	test.skip(isMobile, 'Phones have no scroll wheel');
+	await page.setViewportSize({width: 1000, height: 500});
+	await expect(map(page)).toBeVisible();
+	await page.evaluate(() => scrollTo({top: document.body.scrollHeight, behavior: 'instant'}));
+	const isOverMap = () => page.evaluate(() => document.elementFromPoint(500, 60)?.tagName === 'CANVAS');
+	await page.mouse.move(5, 60);
+	// The first turn is beside the map, and the hand moves over it without a pause.
+	await page.mouse.wheel(0, -20);
+	await page.mouse.move(500, 60);
+	expect(await isOverMap()).toBe(true);
+	for (let turn = 0; turn < 10; turn++) await page.mouse.wheel(0, -100);
+	await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+	await expect(zoomLevel(page)).toHaveText('1×');
+});
+
+test('the buttons on the map leave Alaska and Hawaii free', async ({page}) => {
+	const frame = (await map(page).boundingBox())!;
+	const button = (await page.getByRole('button', {name: 'Zoom in'}).boundingBox())!;
+	const countryBottom = frame.y + (frame.width * 610) / 975;
+	expect(button.y).toBeGreaterThanOrEqual(countryBottom - 1);
+	expect(button.y + button.height).toBeLessThan(frame.y + frame.height);
+	expect(button.x - frame.x).toBeLessThan(20);
 });
 
 test('a search zooms to its matches and clearing it zooms back out', async ({page}) => {
@@ -83,7 +113,7 @@ test('clicking a dot looks up its zip code', async ({page}) => {
 	// Utqiagvik, Alaska has no close neighbors on the map.
 	const [x, y] = geoAlbersUsa().scale(1300).translate([487.5, 305])([-156.8, 71.2])!;
 	const box = (await map(page).boundingBox())!;
-	await map(page).click({position: {x: (x / 975) * box.width, y: (y / 610) * box.height}});
+	await map(page).click({position: {x: (x / 975) * box.width, y: (y / 975) * box.width}});
 	await expect(page.getByPlaceholder('enter a zip')).toHaveValue('99723');
 	await expect(zoomLevel(page)).toHaveText('12×');
 });

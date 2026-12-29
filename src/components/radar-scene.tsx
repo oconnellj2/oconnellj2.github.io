@@ -8,15 +8,22 @@ import {shownAt, track} from '@/lib/step-track';
 
 const depth = ({layer}: {layer: Layer}) => layers.indexOf(layer);
 
+/** The image always covers the figure, and is larger when the area of the view still fits. `cqw` and `cqh` are the size of the figure. */
+const widthFor = (width: number | string, height: number | string) =>
+	`max(100cqw, var(--least-height) * 8 / 3, min(100cqw / ${width}, 100cqh * 8 / 3 / ${height}))`;
+
 /**
- * The size and place of the image in the figure. The image always covers the figure, and is larger when the area of
- * the view still fits. `cqw` and `cqh` are the size of the figure.
+ * The size and place of the image in the figure. The image is drawn once, at its largest size or all of its pixels, and
+ * then only moved and scaled. That leaves the work to the graphics card, where a new size would draw it again.
  */
 const camera = (views: View[]) => {
 	const follow = (side: keyof Area) => track(views.map(({area}) => area[side]));
 
 	return {
-		'--image-width': `max(100cqw, var(--least-height) * 8 / 3, min(100cqw / ${follow('width')}, 100cqh * 8 / 3 / ${follow('height')}))`,
+		'--drawn-width': `min(var(--all-pixels), max(${views.map(({area}) => widthFor(area.width, area.height)).join(', ')}))`,
+		// CSS cannot divide two lengths in every browser yet, but the tangent of their angle is the same number.
+		'--image-scale': 'tan(atan2(var(--image-width), var(--drawn-width)))',
+		'--image-width': widthFor(follow('width'), follow('height')),
 		'--image-height': 'calc(var(--image-width) * 3 / 8)',
 		'--image-left': `clamp(100cqw - var(--image-width), 50cqw - ${follow('x')} * var(--image-width), 0px)`,
 		'--image-top': `clamp(100cqh - var(--image-height), 50cqh - ${follow('y')} * var(--image-height), 0px)`
@@ -26,36 +33,43 @@ const camera = (views: View[]) => {
 const across = (share: number) => `calc(var(--image-left) + ${share} * var(--image-width))`;
 const down = (share: number) => `calc(var(--image-top) + ${share} * var(--image-height))`;
 
-/** Uncovers a layer from left to right, behind a scan line. */
+const drawnImage =
+	'absolute top-0 left-0 w-(--drawn-width) max-w-none origin-top-left in-data-near:will-change-transform';
+
+/** Uncovers a layer from left to right, behind a scan line. Its window slides in, and the image slides back by as much. */
 const LayerWipe = ({
 	world,
 	layer,
 	views,
-	isWhole,
 	...props
-}: ComponentProps<'img'> & {world: World; layer: Layer; views: View[]; isWhole: boolean}) => {
+}: ComponentProps<'img'> & {world: World; layer: Layer; views: View[]}) => {
 	const shown = track(views.map(view => Number(depth(view) >= layers.indexOf(layer))));
+	const covered = `100cqw * (1 - ${shown})`;
 
 	return (
 		<>
-			<RadarImage
-				world={world.id}
-				layer={layer}
-				{...props}
-				sizes="max(100vw, 160vh)"
-				className={cn(
-					'absolute top-0 left-0 h-(--image-height) w-(--image-width) max-w-none',
-					!isWhole && 'beside:mask-t-from-85%'
-				)}
-				style={{
-					translate: 'var(--image-left) var(--image-top)',
-					clipPath: `inset(0 calc(var(--image-left) + var(--image-width) - 100cqw * ${shown}) 0 0)`
-				}}
-			/>
+			<div
+				className="absolute inset-0 overflow-clip in-data-near:will-change-transform"
+				style={{transform: `translateX(calc(-1 * ${covered}))`}}
+			>
+				<RadarImage
+					world={world.id}
+					layer={layer}
+					{...props}
+					sizes="max(100vw, 160vh)"
+					className={cn(drawnImage, 'h-auto')}
+					style={{
+						transform: `translate(calc(var(--image-left) + ${covered}), var(--image-top)) scale(var(--image-scale))`
+					}}
+				/>
+			</div>
 			{layer !== 'recorded' && (
 				<div
-					className="absolute inset-y-0 w-16 -translate-x-full border-r border-foreground bg-linear-to-l from-foreground/25 to-transparent"
-					style={{left: `calc(100% * ${shown})`, opacity: `clamp(0, min(${shown}, 1 - ${shown}) * 40, 1)`}}
+					className="absolute inset-y-0 left-0 w-16 border-r border-foreground bg-linear-to-l from-foreground/25 to-transparent"
+					style={{
+						translate: `calc(100cqw * ${shown} - 100%)`,
+						opacity: `clamp(0, min(${shown}, 1 - ${shown}) * 40, 1)`
+					}}
 				>
 					<span className="absolute top-1/2 right-2 bg-stage/85 px-1.5 leading-5 whitespace-nowrap">
 						{layerNames[layer]}
@@ -124,7 +138,7 @@ export const RadarScene = ({world, views, isWhole = false}: {world: World; views
 	return (
 		<div
 			aria-hidden="true"
-			className="dark absolute inset-0 bg-stage font-mono text-xs text-foreground uppercase [--least-height:100cqh] beside:[--least-height:65cqh]"
+			className="dark absolute inset-0 bg-stage font-mono text-xs text-foreground uppercase [--all-pixels:2400px] [--least-height:100cqh] beside:[--least-height:65cqh] [@media(min-resolution:1.5dppx)]:[--all-pixels:1200px]"
 			style={camera(views)}
 		>
 			{layers.map(layer => (
@@ -133,11 +147,16 @@ export const RadarScene = ({world, views, isWhole = false}: {world: World; views
 					world={world}
 					layer={layer}
 					views={views}
-					isWhole={isWhole}
 					loading={isNear ? 'eager' : 'lazy'}
 					onLoad={() => setIsNear(true)}
 				/>
 			))}
+			{!isWhole && (
+				<div
+					className={cn(drawnImage, 'hidden aspect-8/3 bg-linear-to-b from-stage to-transparent to-15% beside:block')}
+					style={{transform: 'translate(var(--image-left), var(--image-top)) scale(var(--image-scale))'}}
+				/>
+			)}
 			{views.map(
 				({target}, step) =>
 					target && (

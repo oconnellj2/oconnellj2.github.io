@@ -1,6 +1,6 @@
 import {useCallback, useEffect, useId, useRef, useState, type KeyboardEvent} from 'react';
 import {cn} from 'cn';
-import {Code, Hash, Home, Mail, Moon, Search, Sun, X, type LucideIcon} from 'lucide-react';
+import {Code, Hash, Home, Mail, Moon, Search, Sun, SunMoon, X, type LucideIcon} from 'lucide-react';
 import {useNavigate} from 'react-router';
 
 import {clutterSections} from '@/clutter-sections';
@@ -27,6 +27,35 @@ type Choice = {
 };
 
 const modes = ['light', 'dark'] as const;
+const modeIcons = {light: Sun, dark: Moon};
+
+/** Shows which mode is on. The knob slides to the other one. */
+const ThemeSwitch = ({isDark}: {isDark: boolean}) => (
+	<span className="relative flex rounded-full border border-foreground/30 bg-background p-0.5 forced-color-adjust-none">
+		<span className="sr-only">{isDark ? 'Dark' : 'Light'} mode is on</span>
+		<span
+			aria-hidden="true"
+			className={cn(
+				'absolute inset-y-0.5 left-0.5 w-8 rounded-full bg-foreground transition-transform duration-300 ease-in-out',
+				isDark && 'translate-x-full'
+			)}
+		/>
+		{modes.map(mode => {
+			const Icon = modeIcons[mode];
+			const isOn = isDark === (mode === 'dark');
+			return (
+				<span key={mode} aria-hidden="true" className="relative flex h-6 w-8 items-center justify-center">
+					<Icon
+						className={cn(
+							'size-4 transition-[rotate,scale,color] duration-300 ease-in-out',
+							isOn ? 'text-background' : 'scale-80 -rotate-45 text-muted-foreground'
+						)}
+					/>
+				</span>
+			);
+		})}
+	</span>
+);
 
 const openTab = (url: string) => window.open(url, '_blank', 'noopener');
 
@@ -48,7 +77,7 @@ const useChoices = (typed: string): Choice[] => {
 			group: 'Commands',
 			name: '/theme',
 			hint: '',
-			icon: isDark ? Moon : Sun,
+			icon: SunMoon,
 			// Someone who types a mode wants that one, even if it is already on.
 			run: () => setTheme(modes.find(mode => words.includes(mode)) ?? (isDark ? 'light' : 'dark')),
 			aliases: '/dark /light /dark-mode /light-mode /toggle',
@@ -196,25 +225,7 @@ const SearchBox = ({canType, onClose}: {canType: boolean; onClose: () => void}) 
 														{choice.hint}
 													</span>
 												</span>
-												{choice.isTheme && (
-													<span className="flex rounded-full border border-foreground/40 p-0.5 text-xs">
-														<span className="sr-only">{isDark ? 'Dark' : 'Light'} mode is on</span>
-														{modes.map(mode => (
-															<span
-																key={mode}
-																aria-hidden="true"
-																className={cn(
-																	'rounded-full px-2 capitalize',
-																	mode === (isDark ? 'dark' : 'light')
-																		? 'bg-foreground text-background forced-colors:outline'
-																		: 'text-muted-foreground'
-																)}
-															>
-																{mode}
-															</span>
-														))}
-													</span>
-												)}
+												{choice.isTheme && <ThemeSwitch isDark={isDark} />}
 											</button>
 										)
 								)}
@@ -270,11 +281,11 @@ export const SearchDialog = () => {
 				aria-keyshortcuts="Meta+K Control+K"
 				// On a phone, the keyboard would cover the list, so it waits for a tap on the field.
 				onClick={() => open(matchMedia('(pointer: fine)').matches)}
-				className="font-normal text-muted-foreground"
+				className="min-w-32 justify-start font-normal text-muted-foreground sm:min-w-44"
 			>
 				<Search />
 				Explore
-				<kbd aria-hidden="true" className="ml-3 font-mono text-xs pointer-coarse:hidden">
+				<kbd aria-hidden="true" className="ml-auto font-mono text-xs pointer-coarse:hidden">
 					{isMac ? '⌘K' : 'Ctrl K'}
 				</kbd>
 			</Button>

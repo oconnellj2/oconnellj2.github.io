@@ -6,7 +6,7 @@ is the recording, in gray, with only those echoes in orange, like the simulator'
 
 Run it in the folder of https://github.com/oconnellj2/clutter-simulator, with the folder for the images:
 
-    uv run python ../oconnellj2.github.io/scripts/clutter-images.py ../oconnellj2.github.io/src/assets/clutter
+    uv run python ../oconnellj2.github.io/src/assets/clutter/make-images.py ../oconnellj2.github.io/src/assets/clutter
 """
 
 import sys

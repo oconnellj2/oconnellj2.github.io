@@ -8,6 +8,8 @@ const maxZoom = 40;
 const placeZoom = 12;
 const mouseReach = 12;
 const fingerReach = 24;
+// Turns of a wheel that are closer together than this belong to one gesture.
+const wheelPauseMs = 300;
 
 const borders = new Path2D(stateBorders);
 
@@ -45,6 +47,21 @@ export const createZipMap = (
 	let pixelWidth = 0;
 	// Where a running zoom will end, so that quick clicks on the zoom buttons add up.
 	let targetZoom = 1;
+
+	// A gesture that starts on the page keeps moving the page, also when the map slides under the pointer. One that
+	// starts on the map stays there, and does not run on into the page once the map is all the way out.
+	let isWheelOnMap = false;
+	let lastWheel = -Infinity;
+	const startWheel = (event: WheelEvent) => {
+		const canZoom = event.deltaY < 0 || zoomTransform(canvas).k > 1;
+		if (event.timeStamp - lastWheel > wheelPauseMs) isWheelOnMap = event.target === canvas && canZoom;
+		// A pinch on a trackpad arrives as a wheel with Ctrl.
+		if (event.ctrlKey || event.metaKey) isWheelOnMap = event.target === canvas;
+		lastWheel = event.timeStamp;
+	};
+	const holdPage = (event: WheelEvent) => {
+		if (isWheelOnMap) event.preventDefault();
+	};
 
 	const view = () => {
 		const {k, x, y} = zoomTransform(canvas);
@@ -103,8 +120,8 @@ export const createZipMap = (
 		.scaleExtent([1, maxZoom])
 		.clickDistance(4)
 		.filter((event: MouseEvent | WheelEvent | TouchEvent) => {
-			// Plain scrolling and one-finger swipes over the unzoomed map keep moving the page.
-			if (event.type === 'wheel') return event.ctrlKey || event.metaKey;
+			if (event.type === 'wheel') return isWheelOnMap;
+			// One-finger swipes over the unzoomed map keep moving the page.
 			if ('touches' in event) return event.touches.length > 1 || zoomTransform(canvas).k > 1;
 			return !event.ctrlKey && !event.button;
 		})
@@ -154,6 +171,8 @@ export const createZipMap = (
 
 	// Registered first, because the zoom behavior stops other mousedown listeners.
 	selection.on('mousedown.cursor', clearTextCursor);
+	addEventListener('wheel', startWheel, {capture: true, passive: true});
+	canvas.addEventListener('wheel', holdPage, {passive: false});
 	selection.call(behavior).on('dblclick.zoom', null).on('click', pickNearest);
 	resize();
 	const resizeObserver = new ResizeObserver(resize);
@@ -191,6 +210,8 @@ export const createZipMap = (
 			cancelAnimationFrame(pendingFrame);
 			resizeObserver.disconnect();
 			themeObserver.disconnect();
+			removeEventListener('wheel', startWheel, {capture: true});
+			canvas.removeEventListener('wheel', holdPage);
 			selection.interrupt().on('.zoom', null).on('.cursor', null).on('click', null);
 		}
 	};

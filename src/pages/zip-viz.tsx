@@ -4,6 +4,7 @@ import {ExternalLink} from '@/components/external-link';
 import {PageTitle} from '@/components/page-title';
 import {Input} from '@/components/ui/input';
 import {Label} from '@/components/ui/label';
+import {mapFrame} from '@/lib/map-frame';
 
 // The zip codes and the map are large, so the rest of the page does not wait for them.
 const ZipMap = lazy(() => import('@/components/zip-map'));
@@ -30,15 +31,19 @@ const ZipViz = () => {
 					<Suspense fallback={search && 'Loading zip codes…'}>{search && <ZipSummary search={search} />}</Suspense>
 				</output>
 			</div>
-			<Suspense
-				fallback={
-					<div className="flex aspect-975/610 items-center justify-center rounded-xl border bg-background text-sm text-muted-foreground">
-						Loading the map…
-					</div>
-				}
-			>
-				<ZipMap search={search} onPick={setSearch} />
-			</Suspense>
+			<div className="@container">
+				<Suspense
+					fallback={
+						<div
+							className={`flex ${mapFrame} items-center justify-center rounded-xl border bg-background text-sm text-muted-foreground`}
+						>
+							Loading the map…
+						</div>
+					}
+				>
+					<ZipMap search={search} onPick={setSearch} />
+				</Suspense>
+			</div>
 			<p className="pt-4 text-sm text-muted-foreground">
 				Zip codes from the{' '}
 				<ExternalLink href="https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html">

@@ -27,7 +27,7 @@ export const notFoundPage: SitePage = {
 	preview: sitePreview
 };
 
-// The images come from scripts/preview-images.ts.
+// The images come from tests/preview-images.ts.
 export const projectPages = {
 	clutterSimulator: {
 		path: '/clutter-simulator',
@@ -43,13 +43,16 @@ export const projectPages = {
 		path: '/qr-fi',
 		title: 'QR-FI',
 		description: 'Turn your WiFi login into a QR code guests can scan.',
-		preview: {image: '/previews/qr-fi.jpg', alt: 'QR-FI, next to a QR code'}
+		preview: {image: '/previews/qr-fi.jpg', alt: 'QR-FI, next to a card with a QR code to join the WiFi'}
 	},
 	passGen: {
 		path: '/pass-gen',
 		title: 'Password Generator',
 		description: 'Make a strong password and see how long it would take to crack.',
-		preview: {image: '/previews/pass-gen.jpg', alt: 'Password Generator, above a password in four colors'}
+		preview: {
+			image: '/previews/pass-gen.jpg',
+			alt: 'Password Generator, above a password in four colors that is rated strong'
+		}
 	},
 	zipViz: {
 		path: '/zip-viz',
