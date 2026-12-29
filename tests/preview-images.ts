@@ -1,18 +1,17 @@
 /**
  * Makes the link preview image of every project page, from the page itself.
- *
- * Run `npm run build && npm run preview` in one terminal, and this in another:
- *
- *     node scripts/preview-images.ts
+ * `npm run previews` builds the site and runs this.
  */
 import {mkdir, readFile} from 'node:fs/promises';
 
 import {chromium, type Page} from '@playwright/test';
+import {preview} from 'vite';
 
 import {qrShape} from '../src/lib/qr-shape.ts';
 import {projectPages, siteUrl, type SitePage} from '../src/site-pages.ts';
 
-const localSite = 'http://localhost:4173';
+const server = await preview();
+const localSite = server.resolvedUrls!.local[0];
 
 const radarImage = async (layer: string) =>
 	`data:image/avif;base64,${await readFile(`src/assets/clutter/mars-${layer}-2400.avif`, 'base64')}`;
@@ -35,20 +34,43 @@ const pictures: Record<keyof typeof projectPages, {html: (page: Page) => Promise
 		style: 'inset: 330px 0 0 0'
 	},
 	qrFi: {
-		html: async () => {
-			// Scanning the picture opens the page that it advertises.
-			const {path, size} = qrShape(`${siteUrl}${projectPages.qrFi.path}`, 'dots');
-			return `<svg viewBox="0 0 ${size} ${size}" fill="#fff"><path d="${path}" fill-rule="evenodd"/></svg>`;
+		html: async page => {
+			await page.getByLabel('Network Name (SSID)').fill('Guest WiFi');
+			await page.getByLabel('Network Password').fill('bring-snacks');
+			await page.getByRole('button', {name: 'Show password'}).click();
+			// Scanning the picture opens the page that it advertises, in place of a network that does not exist.
+			const {path, size} = qrShape(`${siteUrl}${projectPages.qrFi.path}`, 'squares');
+			return page.getByRole('img', {name: /^card/i}).evaluate(
+				(card, code) => {
+					const drawing = card.querySelector('svg')!;
+					drawing.setAttribute('viewBox', `0 0 ${code.size} ${code.size}`);
+					drawing.querySelector('path')!.setAttribute('d', code.path);
+					return card.innerHTML;
+				},
+				{path, size}
+			);
 		},
-		style: 'right: 40px; top: 65px; width: 500px'
+		style: 'right: 60px; top: 137px; width: 560px'
 	},
 	passGen: {
-		html: async page => page.getByRole('main').locator('code').first().innerHTML(),
-		style: "left: 90px; top: 390px; font: 600 88px 'Geist Mono Variable'"
+		html: async page => {
+			const main = page.getByRole('main');
+			const [password, bits] = await Promise.all([
+				main.locator('code').first().innerHTML(),
+				main.getByText(/bits of entropy$/).textContent()
+			]);
+			return `
+				<p style="font: 600 88px/1.2 'Geist Mono Variable'; margin: 0">${password}</p>
+				<p style="font: 600 44px/1.2 'Geist Variable'; margin: 36px 0 0">
+					<span class="text-positive">Strong.</span>
+					<span style="color: #a6a6a6; font-weight: 400">${bits}</span>
+				</p>`;
+		},
+		style: 'left: 90px; top: 330px'
 	},
 	zipViz: {
 		html: async page => {
-			const map = page.getByRole('application');
+			const map = page.getByRole('img', {name: /^map/i});
 			await map.waitFor();
 			await page.waitForTimeout(500);
 			const source = await map.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
@@ -79,7 +101,7 @@ await Promise.all(
 			reducedMotion: 'reduce',
 			viewport: {width: 1200, height: 630}
 		});
-		await page.goto(`${localSite}${details.path}`, {waitUntil: 'networkidle'});
+		await page.goto(new URL(details.path, localSite).href, {waitUntil: 'networkidle'});
 		const content = card(details, await html(page), style);
 		await page.evaluate(markup => {
 			document.body.innerHTML = markup;
@@ -90,3 +112,4 @@ await Promise.all(
 	})
 );
 await browser.close();
+await server.close();

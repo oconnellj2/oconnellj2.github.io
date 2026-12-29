@@ -80,11 +80,17 @@ for (const colorScheme of ['light', 'dark'] as const) {
 	});
 }
 
+/** The page can show a moment before it listens to the keyboard, so this presses until it does. */
+const openWithShortcut = (page: Page) =>
+	expect(async () => {
+		await page.keyboard.press('ControlOrMeta+k');
+		await expect(page.getByRole('combobox')).toBeFocused({timeout: 500});
+	}).toPass();
+
 test('the search leads to every page with a keyboard alone', async ({page}) => {
 	await page.goto('/');
 	await expect(page.getByRole('button', {name: /explore/i})).toBeVisible();
-	await page.keyboard.press('ControlOrMeta+k');
-	await expect(page.getByRole('combobox')).toBeFocused();
+	await openWithShortcut(page);
 	await expect(page.getByRole('option')).toHaveText([
 		/^home/i,
 		/clutter simulator/i,
@@ -176,8 +182,7 @@ test('commands switch the theme back and forth without closing the search', asyn
 	await page.emulateMedia({colorScheme: 'light'});
 	await page.goto('/');
 	await expect(page.getByRole('button', {name: /explore/i})).toBeVisible();
-	await page.keyboard.press('ControlOrMeta+k');
-	await expect(page.getByRole('combobox')).toBeFocused();
+	await openWithShortcut(page);
 	await page.keyboard.type('/dark');
 	await page.keyboard.press('Enter');
 	await expect.poll(background).toBe('rgb(0, 0, 0)');

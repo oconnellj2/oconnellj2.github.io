@@ -34,6 +34,20 @@ const scrollToStep = (page: Page, title: string, extra = 0) =>
 		scrollTo({top: scrollY + heading.getBoundingClientRect().top - line + rest, behavior: 'instant'});
 	}, extra);
 
+/** Waits until a figure has caught up with the scrolling. */
+const figureSettles = (page: Page, world: string) =>
+	worldFigure(page, world).evaluate(async figure => {
+		// Empty until the page has placed the figure for the first time.
+		const step = () => figure.closest<HTMLElement>('[style*="--step"]')?.style.getPropertyValue('--step') ?? '';
+		let last = '';
+		let still = 0;
+		while (still < 5) {
+			await new Promise(requestAnimationFrame);
+			still = step() && step() === last ? still + 1 : 0;
+			last = step();
+		}
+	});
+
 /** The page slides in, and a press in that time can miss its target. */
 const entranceEnds = (page: Page) =>
 	expect.poll(() => page.evaluate(() => document.querySelector('main > div')!.getAnimations().length)).toBe(0);
@@ -97,7 +111,7 @@ for (const [reducedMotion, behavior] of [
 		const sides = new Set<string>();
 		for (const share of [0, 0.3, 0.4, 0.45, 0.5, 0.55, 0.6, 0.7, 1]) {
 			await scrollToStep(page, 'What the radar recorded', wayToNext * share);
-			await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+			await figureSettles(page, 'Mars');
 			const image = PNG.sync.read(await worldFigure(page, 'Mars').screenshot());
 			sides.add(`${layerOf(image, 0, 0.25)} | ${layerOf(image, 0.75, 1)}`);
 		}
@@ -269,6 +283,26 @@ test('the slider shows in the high contrast mode of Windows', async ({page}) => 
 	);
 	expect(lineLength).toBeGreaterThan(width * 0.7);
 	expect(isLight.filter(Boolean).length).toBeGreaterThan(width + 300);
+});
+
+test('a flick past several steps changes the figure gradually', async ({page}) => {
+	await scrollToStep(page, 'What the radar recorded');
+	await figureSettles(page, 'Mars');
+	const largestMove = await worldFigure(page, 'Mars').evaluate(async figure => {
+		const stage = figure.closest<HTMLElement>('[style*="--step"]')!;
+		const step = () => Number(stage.style.getPropertyValue('--step'));
+		scrollBy({top: innerHeight * 1.5, behavior: 'instant'});
+		let last = step();
+		let largest = 0;
+		const start = performance.now();
+		while (performance.now() - start < 1500) {
+			await new Promise(requestAnimationFrame);
+			largest = Math.max(largest, Math.abs(step() - last));
+			last = step();
+		}
+		return last > 1.5 ? largest : Infinity;
+	});
+	expect(largestMove).toBeLessThan(0.7);
 });
 
 test('a click on the rail changes the figure gradually', async ({page}) => {

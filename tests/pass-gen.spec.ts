@@ -44,7 +44,7 @@ test('the strength reflects length and character types', async ({page}) => {
 	await expect(box).toHaveText(/^Strength: strong$/i);
 	await expect(page.getByText('16 × 6.46 = 103.4 bits')).toBeVisible();
 	await page.getByRole('slider').press('End');
-	await expect(page.getByRole('main')).toContainText(/Strong\. Respect\.\s*206\.7 bits of entropy/);
+	await expect(page.getByRole('main')).toContainText(/Strong\.\s*206\.7 bits of entropy/);
 });
 
 test('passwords do not depend on Math.random', async ({page}) => {

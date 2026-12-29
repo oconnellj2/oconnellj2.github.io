@@ -1,9 +1,10 @@
 import type {ReactNode} from 'react';
-import {Code, Moon, Sun} from 'lucide-react';
+import {Code} from 'lucide-react';
 
 import {GithubIcon, LinkedinIcon} from '@/components/brand-icons';
 import {ExternalLink} from '@/components/external-link';
 import {IconButton} from '@/components/icon-button';
+import {ThemeIcon} from '@/components/theme-icon';
 import {WithTooltip} from '@/components/with-tooltip';
 import {Button} from '@/components/ui/button';
 import {setTheme, useIsDark} from '@/lib/use-theme';
@@ -20,7 +21,7 @@ const ThemeToggle = () => {
 			onClick={() => setTheme(isDark ? 'light' : 'dark')}
 			label={`Switch to ${isDark ? 'light' : 'dark'} mode`}
 		>
-			{isDark ? <Sun /> : <Moon />}
+			<ThemeIcon isMoon={!isDark} />
 		</IconButton>
 	);
 };

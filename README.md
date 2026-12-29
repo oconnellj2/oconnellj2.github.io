@@ -24,12 +24,7 @@ BASE_URL=https://oconnellj2.github.io npm test
 
 ## Link previews
 
-Each project page has its own image for chat apps and social sites. After a change to how a page looks, make them again:
-
-```bash
-npm run build && npm run preview   # in one terminal
-node scripts/preview-images.ts     # in another
-```
+Each project page has its own image for chat apps and social sites. After a change to how a page looks, make them again with `npm run previews`.
 
 ## Deploy
 

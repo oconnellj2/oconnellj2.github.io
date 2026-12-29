@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.12.0 - 2026-12-29
+
+- The radar figures glide after the scrolling, so a flick on a phone no longer makes them leap. They also no longer shift when the address bar hides.
+- The radar images are moved and scaled by the graphics card instead of being drawn again for every frame, at the same resolution.
+- The steps of the Clutter Simulator page are closer together, and evenly spaced beside the figure.
+- Scrolling over the map of Zip Viz zooms it. Its buttons are on the map, at the bottom left.
+- The `/theme` command has a sun and a moon with a knob that slides between them, and the button in the footer turns from one into the other.
+- The Explore button is a little wider.
+- The strong verdict of the Password Generator is only "Strong."
+- The link previews of QR-FI and the Password Generator show how the pages look now. `npm run previews` makes them, and the `scripts` folder is gone.
+
 ## 2.11.0 - 2026-12-28
 
 - The header stays at the top while the page scrolls, over a soft blur. The radar figures stop below it, and it scrolls away on phones held sideways.
