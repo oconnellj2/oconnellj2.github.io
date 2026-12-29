@@ -37,13 +37,13 @@ const scrollToStep = (page: Page, title: string, extra = 0) =>
 /** Waits until a figure has caught up with the scrolling. */
 const figureSettles = (page: Page, world: string) =>
 	worldFigure(page, world).evaluate(async figure => {
-		const stage = figure.closest<HTMLElement>('[style*="--step"]')!;
-		const step = () => stage.style.getPropertyValue('--step');
+		// Empty until the page has placed the figure for the first time.
+		const step = () => figure.closest<HTMLElement>('[style*="--step"]')?.style.getPropertyValue('--step') ?? '';
 		let last = '';
 		let still = 0;
 		while (still < 5) {
 			await new Promise(requestAnimationFrame);
-			still = step() === last ? still + 1 : 0;
+			still = step() && step() === last ? still + 1 : 0;
 			last = step();
 		}
 	});
